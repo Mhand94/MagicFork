@@ -1,7 +1,49 @@
 [project]
 name = "vision"
-version = "0.1.0"
-description = "Module de vision des tables (squelette, dépendances ajoutées à l'étape du module vision)."
+version = "0.2.0"
+description = "Vision des tables : détecte en temps réel l'occupation des tables d'un restaurant."
 readme = "README.md"
 requires-python = ">=3.15.2"
-dependencies = []
+license = "LicenseRef-Proprietary"
+dependencies = [
+    "httpx==0.29.0",
+    "numpy==2.5.5",
+    "opencv-python==5.1.0.95",
+    "pydantic-settings==2.16.3",
+    "python-dotenv==1.2.4",
+    "rfdetr==1.12.1",
+    "supervision==0.32.3",
+    "torch==2.15.0",
+    "torchvision==0.29.2",
+    # trackers 2.7.1 exige pydeprecate>=0.12, incompatible avec rfdetr 1.12.1 (pydeprecate<0.10).
+    # Choix validé : rester sur 2.7.0 (voir VERSIONS.md).
+    "trackers==2.7.0",
+]
+
+[project.scripts]
+vision = "vision.__main__:main"
+vision-draw-zones = "vision.draw_zones:main"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 110
+target-version = "py315"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "RUF", "PTH", "LOG", "G"]
+# Les messages sont en français : les guillemets typographiques et apostrophes sont voulus.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

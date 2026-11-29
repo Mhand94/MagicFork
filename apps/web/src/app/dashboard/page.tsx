@@ -1,8 +1,10 @@
+import { LayoutGridIcon } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { signOutAction } from "@/app/(auth)/actions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/session";
 
@@ -20,10 +22,12 @@ async function DashboardCard() {
           Connecté en tant que <span className="font-medium text-foreground">{user.email}</span>
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <p className="text-sm text-muted-foreground">
-          Bienvenue sur votre espace. Les modules de la plateforme arriveront ici prochainement.
-        </p>
+      <CardContent className="flex flex-col gap-4">
+        <p className="text-sm text-muted-foreground">Bienvenue sur votre espace.</p>
+        <Link href="/dashboard/salle" className={buttonVariants({ size: "lg", className: "w-full" })}>
+          <LayoutGridIcon aria-hidden />
+          Salle
+        </Link>
       </CardContent>
       <CardFooter>
         <form action={signOutAction} className="w-full">

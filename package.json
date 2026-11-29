@@ -13,7 +13,9 @@
     "db:down": "docker compose down",
     "db:generate": "pnpm --filter web db:generate",
     "db:migrate": "pnpm --filter web db:migrate",
-    "db:studio": "pnpm --filter web db:studio"
+    "db:studio": "pnpm --filter web db:studio",
+    "db:seed": "pnpm --filter web db:seed",
+    "db:attach-user": "pnpm --filter web db:attach-user"
   },
   "devDependencies": {
     "prettier": "3.10.1",

@@ -1,7 +1,7 @@
 # Versions installées
 
-Vérifiées le 2026-11-29. Toutes les versions sont épinglées exactement (pas de `^`).
-Régénérer après chaque mise à jour : `pnpm outdated -r` doit rester vide.
+Vérifiées le 2026-11-29. Toutes les versions directes sont épinglées exactement.
+À chaque mise à jour : `pnpm outdated -r` doit rester vide et `uv tree --outdated` ne doit lister que les écarts ci-dessous.
 
 ## Outils
 
@@ -63,6 +63,28 @@ Régénérer après chaque mise à jour : `pnpm outdated -r` doit rester vide.
 | `zod`                         | 4.6.7             | 4.6.7                   | 2026-11-29           | ✅     |
 | `zustand`                     | 5.1.0             | 5.1.0                   | 2026-11-29           | ✅     |
 
-## Python (`apps/vision`)
+## Python (`apps/vision`, géré par uv)
 
-Aucune dépendance pour l'instant (squelette).
+| Paquet              | Version installée | Dernière version stable | Date de vérification | À jour         |
+| ------------------- | ----------------- | ----------------------- | -------------------- | -------------- |
+| `httpx`             | 0.29.0            | 0.29.0                  | 2026-11-29           | ✅             |
+| `numpy`             | 2.5.5             | 2.5.5                   | 2026-11-29           | ✅             |
+| `opencv-python`     | 5.1.0.95          | 5.1.0.95                | 2026-11-29           | ✅             |
+| `pydantic-settings` | 2.16.3            | 2.16.3                  | 2026-11-29           | ✅             |
+| `python-dotenv`     | 1.2.4             | 1.2.4                   | 2026-11-29           | ✅             |
+| `rfdetr`            | 1.12.1            | 1.12.1                  | 2026-11-29           | ✅             |
+| `supervision`       | 0.32.3            | 0.32.3                  | 2026-11-29           | ✅             |
+| `torch`             | 2.15.0            | 2.15.0                  | 2026-11-29           | ✅             |
+| `torchvision`       | 0.29.2            | 0.29.2                  | 2026-11-29           | ✅             |
+| `trackers`          | 2.7.0             | 2.7.1                   | 2026-11-29           | ⚠️ voir écarts |
+| `pytest`            | 9.2.0             | 9.2.0                   | 2026-11-29           | ✅             |
+| `ruff`              | 0.17.6            | 0.17.6                  | 2026-11-29           | ✅             |
+
+### Écarts assumés (incompatibilités en amont, aucune rétrogradation silencieuse)
+
+| Paquet                                                    | Installée       | Dernière | Raison                                                                                                                                               |
+| --------------------------------------------------------- | --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trackers`                                                | 2.7.0           | 2.7.1    | 2.7.1 exige `pydeprecate>=0.12` ; `rfdetr` 1.12.1 (dernière) exige `pydeprecate<0.10`. Choix validé par le propriétaire du projet.                   |
+| `pydeprecate` (indirecte)                                 | 0.9.0           | 0.16.0   | Bornée par `rfdetr` 1.12.1 (`<0.10`).                                                                                                                |
+| `mpmath` (indirecte)                                      | 1.3.0           | 1.4.1    | Bornée par `sympy` 1.14.0 (dernière, `<1.4`), dépendance de `torch`.                                                                                 |
+| `esbuild` sous `@esbuild-kit/core-utils` (npm, indirecte) | 0.28.2 (forcée) | —        | `drizzle-kit` 0.31 embarque `@esbuild-kit` (déprécié) avec esbuild 0.18 vulnérable (GHSA-67mh-4wv8-2f99) : version corrigée imposée via `overrides`. |

@@ -23,3 +23,6 @@ if (env.NODE_ENV !== "production") {
 }
 
 export const db = drizzle({ client, schema });
+
+/** Client postgres.js brut : utilisé uniquement pour LISTEN (temps réel, src/lib/realtime.ts). */
+export const pgClient = client;

@@ -8,6 +8,20 @@
       "when": 1795955482843,
       "tag": "0000_auth_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795959221975,
+      "tag": "0001_salle",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795959224448,
+      "tag": "0002_salle_realtime",
+      "breakpoints": true
     }
   ]
 }

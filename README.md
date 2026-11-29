@@ -2,12 +2,12 @@
 
 Plateforme SaaS pour restaurants. Monorepo Turborepo + pnpm.
 
-| Dossier                      | Rôle                                                             |
-| ---------------------------- | ---------------------------------------------------------------- |
-| `apps/web`                   | Next.js 16 (App Router) : authentification et tableau de bord    |
-| `apps/vision`                | Service Python (squelette du futur module « Vision des tables ») |
-| `packages/eslint-config`     | Configuration ESLint partagée                                    |
-| `packages/typescript-config` | Configuration TypeScript partagée                                |
+| Dossier                      | Rôle                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| `apps/web`                   | Next.js 16 (App Router) : authentification et tableau de bord                  |
+| `apps/vision`                | Service Python du module « Vision des tables » (détection des tables occupées) |
+| `packages/eslint-config`     | Configuration ESLint partagée                                                  |
+| `packages/typescript-config` | Configuration TypeScript partagée                                              |
 
 Versions exactes : voir [`VERSIONS.md`](./VERSIONS.md).
 
@@ -57,6 +57,8 @@ pnpm dev            # http://localhost:3000
 | `pnpm db:generate`                  | Génère une migration SQL après une modification du schéma Drizzle |
 | `pnpm db:migrate`                   | Applique les migrations                                           |
 | `pnpm db:studio`                    | Explorateur de base Drizzle Studio                                |
+| `pnpm db:seed`                      | Crée le « Restaurant Démo » (6 tables, 1 caméra + sa clé)         |
+| `pnpm db:attach-user <email>`       | Rattache un compte au restaurant de démo (rôle propriétaire)      |
 | `pnpm --filter web auth:generate`   | Régénère le schéma des tables Better Auth                         |
 
 ## Authentification
@@ -67,6 +69,7 @@ pnpm dev            # http://localhost:3000
 | `/forgot-password`, `/reset-password` | Demande puis saisie d'un nouveau mot de passe                                      |
 | `/auth/confirm`                       | Lien de confirmation reçu par e-mail : vérifie l'adresse et connecte l'utilisateur |
 | `/dashboard`                          | Page protégée « Hello World 👋 »                                                   |
+| `/dashboard/salle`                    | Plan de salle en temps réel (module Vision des tables)                             |
 | `/`                                   | Redirige vers `/dashboard` ou `/login`                                             |
 
 ### Sécurité en place
@@ -88,6 +91,21 @@ pnpm dev            # http://localhost:3000
 3. Redirection automatique vers `/dashboard` : « Hello World 👋 » + votre e-mail.
 4. « Se déconnecter » → retour sur `/login`.
 5. Ouvrir `/dashboard` → redirection vers `/login`.
+
+## Module Vision des tables
+
+Une caméra filme la salle, le service Python `apps/vision` (RF-DETR + ByteTrack) détecte les tables occupées et
+alerte en temps réel le gérant sur `/dashboard/salle` (PostgreSQL `LISTEN/NOTIFY` → Server-Sent Events). Aucune
+image ne quitte la machine du restaurant.
+
+```bash
+pnpm db:seed && pnpm db:attach-user vous@exemple.fr
+cd apps/vision && uv sync && cp .env.example .env   # puis VISION_CAMERA_KEY=…
+uv run python -m vision --zones config/zones.example.json --dry-run --show
+```
+
+Documentation complète : [`docs/vision/`](./docs/vision/README.md) (installation, fonctionnement, réglages,
+dépannage, RGPD, licences).
 
 ## Production (plus tard)
 

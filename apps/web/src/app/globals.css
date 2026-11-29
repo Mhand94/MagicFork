@@ -37,9 +37,36 @@
 
   --color-wg-red-50: #fef0f4;
   --color-wg-red-100: #fdd8e1;
+  --color-wg-red-200: #fbb1c4;
+  --color-wg-red-300: #f98ba6;
   --color-wg-red-400: #f76489;
   --color-wg-red-500: #f53d6b;
+  --color-wg-red-600: #f3164e;
   --color-wg-red-700: #d50b3e;
+  --color-wg-red-800: #af0932;
+  --color-wg-red-900: #880727;
+
+  --color-wg-green-50: #eefbf4;
+  --color-wg-green-100: #dff8ea;
+  --color-wg-green-200: #b2eecc;
+  --color-wg-green-300: #84e4ae;
+  --color-wg-green-400: #56d990;
+  --color-wg-green-500: #2dca72;
+  --color-wg-green-600: #26a95f;
+  --color-wg-green-700: #1e874c;
+  --color-wg-green-800: #17663a;
+  --color-wg-green-900: #0f4527;
+
+  --color-wg-orange-50: #fff2ee;
+  --color-wg-orange-100: #ffe8e1;
+  --color-wg-orange-200: #ffcdbd;
+  --color-wg-orange-300: #ffb399;
+  --color-wg-orange-400: #ff9876;
+  --color-wg-orange-500: #ff7d52;
+  --color-wg-orange-600: #ff571f;
+  --color-wg-orange-700: #eb3a00;
+  --color-wg-orange-800: #b82e00;
+  --color-wg-orange-900: #852100;
 
   /* Ombres Wedges */
   --shadow-xs: 0 1px 2px 0 rgba(18, 18, 23, 0.05);
