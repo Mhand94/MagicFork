@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Thème « Wedges » appliqué aux composants shadcn/ui.
+ * Couleurs, ombres et typographie reprises du design system Wedges de Lemon Squeezy
+ * (https://github.com/lmsqueezy/wedges, licence MIT) : la bibliothèque elle-même n'est plus
+ * maintenue et n'est pas compatible avec React 19 / Tailwind CSS v4.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* Palettes Wedges (utilisables directement : bg-wg-purple-500, text-wg-gray-600…) */
+  --color-wg-purple-50: #f4f1fd;
+  --color-wg-purple-100: #e2dafb;
+  --color-wg-purple-200: #c6b6f7;
+  --color-wg-purple-300: #a991f3;
+  --color-wg-purple-400: #8d6cef;
+  --color-wg-purple-500: #7047eb;
+  --color-wg-purple-600: #5423e7;
+  --color-wg-purple-700: #4316ca;
+  --color-wg-purple-800: #3712a5;
+  --color-wg-purple-900: #2b0e81;
+
+  --color-wg-gray-50: #f7f7f8;
+  --color-wg-gray-100: #ebebef;
+  --color-wg-gray-200: #d1d1db;
+  --color-wg-gray-300: #a9a9bc;
+  --color-wg-gray-400: #8a8aa3;
+  --color-wg-gray-500: #6c6c89;
+  --color-wg-gray-600: #55556d;
+  --color-wg-gray-700: #3f3f50;
+  --color-wg-gray-800: #282833;
+  --color-wg-gray-900: #121217;
+
+  --color-wg-red-50: #fef0f4;
+  --color-wg-red-100: #fdd8e1;
+  --color-wg-red-400: #f76489;
+  --color-wg-red-500: #f53d6b;
+  --color-wg-red-700: #d50b3e;
+
+  /* Ombres Wedges */
+  --shadow-xs: 0 1px 2px 0 rgba(18, 18, 23, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(18, 18, 23, 0.1), 0 1px 2px 0 rgba(18, 18, 23, 0.06);
+  --shadow-md: 0px 2px 4px -1px rgba(18, 18, 23, 0.06), 0px 4px 6px -1px rgba(18, 18, 23, 0.08);
+  --shadow-lg: 0px 4px 6px -2px rgba(18, 18, 23, 0.05), 0px 10px 15px -3px rgba(18, 18, 23, 0.08);
+  --shadow-xl: 0px 10px 10px -5px rgba(18, 18, 23, 0.04), 0px 20px 25px -5px rgba(18, 18, 23, 0.1);
+  --shadow-2xl: 0px 25px 50px -12px rgba(18, 18, 23, 0.25);
+  --shadow-overlay:
+    0px 2px 4px 0px rgba(18, 18, 23, 0.04), 0px 5px 8px 0px rgba(18, 18, 23, 0.04),
+    0px 10px 18px 0px rgba(18, 18, 23, 0.03), 0px 24px 48px 0px rgba(18, 18, 23, 0.03),
+    0px 0px 0px 1px rgba(18, 18, 23, 0.1);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  --background: #ffffff;
+  --foreground: #121217;
+  --card: #ffffff;
+  --card-foreground: #121217;
+  --popover: #ffffff;
+  --popover-foreground: #121217;
+  --primary: #7047eb;
+  --primary-foreground: #ffffff;
+  --secondary: #ebebef;
+  --secondary-foreground: #121217;
+  --muted: #f7f7f8;
+  --muted-foreground: #6c6c89;
+  --accent: #f4f1fd;
+  --accent-foreground: #4316ca;
+  --destructive: #d50b3e;
+  --border: #ebebef;
+  --input: #d1d1db;
+  --ring: #7047eb;
+
+  --chart-1: #7047eb;
+  --chart-2: #a991f3;
+  --chart-3: #4316ca;
+  --chart-4: #6c6c89;
+  --chart-5: #2b0e81;
+
+  --sidebar: #f7f7f8;
+  --sidebar-foreground: #121217;
+  --sidebar-primary: #7047eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ebebef;
+  --sidebar-accent-foreground: #121217;
+  --sidebar-border: #ebebef;
+  --sidebar-ring: #7047eb;
+}
+
+.dark {
+  --background: #121217;
+  --foreground: #ffffff;
+  --card: #1c1c23;
+  --card-foreground: #ffffff;
+  --popover: #282833;
+  --popover-foreground: rgba(255, 255, 255, 0.9);
+  --primary: #8d6cef;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.1);
+  --secondary-foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: #a9a9bc;
+  --accent: rgba(141, 108, 239, 0.16);
+  --accent-foreground: #e2dafb;
+  --destructive: #f76489;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #8d6cef;
+
+  --chart-1: #8d6cef;
+  --chart-2: #c6b6f7;
+  --chart-3: #5423e7;
+  --chart-4: #a9a9bc;
+  --chart-5: #e2dafb;
+
+  --sidebar: #1c1c23;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #8d6cef;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(255, 255, 255, 0.1);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #8d6cef;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

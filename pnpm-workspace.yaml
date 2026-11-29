@@ -1,3 +1,28 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Scripts d'installation : seuls les paquets listés ici à true peuvent exécuter
+# un script postinstall (protection contre les attaques de la chaîne d'approvisionnement).
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
+
+# pnpm refuse par défaut les versions publiées depuis moins de 24 h.
+# Exceptions accordées volontairement pour rester sur la dernière version stable.
+minimumReleaseAgeExclude:
+  - "@better-auth/core@1.7.29"
+  - "@better-auth/drizzle-adapter@1.7.29"
+  - "@better-auth/kysely-adapter@1.7.29"
+  - "@better-auth/memory-adapter@1.7.29"
+  - "@better-auth/mongo-adapter@1.7.29"
+  - "@better-auth/prisma-adapter@1.7.29"
+  - "@better-auth/telemetry@1.7.29"
+  - better-auth@1.7.29
+  - lucide-react@1.84.0
+
+# drizzle-kit 0.31 dépend encore de @esbuild-kit (déprécié) qui embarque esbuild 0.18
+# (GHSA-67mh-4wv8-2f99, sévérité modérée, outil de développement uniquement).
+overrides:
+  "@esbuild-kit/core-utils>esbuild": 0.28.2

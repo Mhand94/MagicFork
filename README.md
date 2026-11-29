@@ -1,159 +1,95 @@
-# Turborepo starter
+# Restaurant SaaS
 
-This Turborepo starter is maintained by the Turborepo core team.
+Plateforme SaaS pour restaurants. Monorepo Turborepo + pnpm.
 
-## Using this example
+| Dossier                      | Rôle                                                             |
+| ---------------------------- | ---------------------------------------------------------------- |
+| `apps/web`                   | Next.js 16 (App Router) : authentification et tableau de bord    |
+| `apps/vision`                | Service Python (squelette du futur module « Vision des tables ») |
+| `packages/eslint-config`     | Configuration ESLint partagée                                    |
+| `packages/typescript-config` | Configuration TypeScript partagée                                |
 
-Run the following command:
+Versions exactes : voir [`VERSIONS.md`](./VERSIONS.md).
 
-```sh
-npx create-turbo@latest
+## Stack
+
+- **Next.js 16.4** (Turbopack, Cache Components, `proxy.ts`), **React 19.3**, **TypeScript 7** (mode strict)
+- **Tailwind CSS v4** (configuration en CSS) + **shadcn/ui** (base Base UI) avec le thème **Wedges**
+- **PostgreSQL 19** en local (Docker) + **Drizzle ORM** (migrations SQL versionnées)
+- **Better Auth** : e-mail + mot de passe, confirmation d'adresse, réinitialisation
+- **React Hook Form + Zod** (validation client ET serveur), **Zustand** (installé pour la suite)
+- **Mailpit** : boîte mail locale qui capture tous les e-mails envoyés en développement
+
+## Prérequis
+
+- Node.js 26 LTS, pnpm via corepack (`npm i -g corepack@latest && corepack enable pnpm`)
+- Docker Desktop (démarré)
+- uv (pour `apps/vision`)
+
+## Démarrage
+
+```bash
+pnpm install
+
+# 1. Variables d'environnement
+cp .env.example .env                        # identifiants PostgreSQL (Docker)
+cp apps/web/.env.example apps/web/.env.local
+#    → mettre le même mot de passe PostgreSQL dans DATABASE_URL
+#    → générer BETTER_AUTH_SECRET :
+#      node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+
+# 2. Base de données et boîte mail locale
+pnpm db:up          # PostgreSQL 19 (127.0.0.1:5432) + Mailpit (http://localhost:8025)
+pnpm db:migrate     # crée les tables d'authentification
+
+# 3. Application
+pnpm dev            # http://localhost:3000
 ```
 
-## What's inside?
+## Scripts
 
-This Turborepo includes the following packages/apps:
+| Commande                            | Rôle                                                              |
+| ----------------------------------- | ----------------------------------------------------------------- |
+| `pnpm dev` / `pnpm build`           | Développement / build de production                               |
+| `pnpm lint` / `pnpm typecheck`      | ESLint / vérification TypeScript                                  |
+| `pnpm format` / `pnpm format:check` | Prettier (avec tri des classes Tailwind)                          |
+| `pnpm db:up` / `pnpm db:down`       | Démarre / arrête PostgreSQL et Mailpit                            |
+| `pnpm db:generate`                  | Génère une migration SQL après une modification du schéma Drizzle |
+| `pnpm db:migrate`                   | Applique les migrations                                           |
+| `pnpm db:studio`                    | Explorateur de base Drizzle Studio                                |
+| `pnpm --filter web auth:generate`   | Régénère le schéma des tables Better Auth                         |
 
-### Apps and Packages
+## Authentification
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+| Route                                 | Rôle                                                                               |
+| ------------------------------------- | ---------------------------------------------------------------------------------- |
+| `/login`, `/signup`                   | Connexion / inscription (e-mail + mot de passe, 8 caractères minimum)              |
+| `/forgot-password`, `/reset-password` | Demande puis saisie d'un nouveau mot de passe                                      |
+| `/auth/confirm`                       | Lien de confirmation reçu par e-mail : vérifie l'adresse et connecte l'utilisateur |
+| `/dashboard`                          | Page protégée « Hello World 👋 »                                                   |
+| `/`                                   | Redirige vers `/dashboard` ou `/login`                                             |
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+### Sécurité en place
 
-### Utilities
+- Session vérifiée **en base** dans chaque page protégée et chaque action (`src/lib/session.ts`) ; le proxy ne fait qu'une redirection rapide.
+- Formulaires en **Server Actions** validées par Zod côté serveur (mêmes schémas que côté client).
+- **Aucune énumération de comptes** : mêmes messages et mêmes temps de réponse que l'adresse existe ou non (e-mails envoyés après la réponse). Le titulaire d'un compte existant est prévenu si quelqu'un tente de s'inscrire avec son adresse.
+- **Rate limiting** stocké dans PostgreSQL : sur `/api/auth/*` (Better Auth) et sur les Server Actions (`src/lib/rate-limit.ts`), par IP et par e-mail (haché).
+- Mots de passe hachés (scrypt), sessions révoquées après une réinitialisation, liens à usage unique valables 1 h.
+- Protection CSRF (vérification d'origine), cookies `HttpOnly` / `SameSite=Lax` (`Secure` en production).
+- En-têtes : CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS (en https).
+- Variables d'environnement validées au démarrage (`src/lib/env.ts`), aucun secret exposé au navigateur.
+- PostgreSQL et Mailpit n'écoutent que sur `127.0.0.1`.
 
-This Turborepo has some additional tools already setup for you:
+### Tester le parcours complet
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+1. `/signup` → créer un compte.
+2. Ouvrir http://localhost:8025 → e-mail « Confirmez votre adresse e-mail » → cliquer le bouton.
+3. Redirection automatique vers `/dashboard` : « Hello World 👋 » + votre e-mail.
+4. « Se déconnecter » → retour sur `/login`.
+5. Ouvrir `/dashboard` → redirection vers `/login`.
 
-### Build
+## Production (plus tard)
 
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
-```
-
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- `BETTER_AUTH_URL` en `https://…`, `SMTP_*` d'un vrai fournisseur (port 465 avec `SMTP_SECURE=true`, ou 587 avec STARTTLS).
+- Derrière un reverse proxy : vérifier que l'en-tête `x-forwarded-for` est réécrit par le proxy (utilisé pour le rate limiting).

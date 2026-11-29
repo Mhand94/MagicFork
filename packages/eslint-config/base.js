@@ -5,7 +5,11 @@ import turboPlugin from "eslint-plugin-turbo";
 import onlyWarn from "eslint-plugin-only-warn";
 
 /**
- * A shared ESLint configuration for the repository.
+ * Configuration ESLint partagée du monorepo.
+ *
+ * Le parseur Babel (preset TypeScript) est utilisé à la place de typescript-eslint,
+ * qui ne prend pas encore en charge TypeScript 7. La vérification des types reste
+ * assurée par `tsc` (script `typecheck`).
  *
  * @type {import("eslint").Linter.Config[]}
  * */
@@ -18,7 +22,7 @@ export const config = [
       parserOptions: {
         requireConfigFile: false,
         babelOptions: {
-          presets: ["@babel/preset-typescript"],
+          presets: ["@babel/preset-typescript", ["@babel/preset-react", { runtime: "automatic" }]],
         },
       },
     },
@@ -27,6 +31,18 @@ export const config = [
     },
     rules: {
       "turbo/no-undeclared-env-vars": "warn",
+      eqeqeq: ["error", "always"],
+      "no-console": ["warn", { allow: ["warn", "error"] }],
+    },
+  },
+  {
+    // TypeScript vérifie déjà les identifiants (types globaux, namespaces…).
+    files: ["**/*.ts", "**/*.tsx", "**/*.mts"],
+    rules: {
+      "no-undef": "off",
+      // Les imports utilisés uniquement comme types sont invisibles pour cette règle :
+      // TypeScript s'en charge (noUnusedLocals / noUnusedParameters).
+      "no-unused-vars": "off",
     },
   },
   {
@@ -35,6 +51,6 @@ export const config = [
     },
   },
   {
-    ignores: ["dist/**"],
+    ignores: ["dist/**", ".turbo/**"],
   },
 ];

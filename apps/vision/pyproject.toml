@@ -1,0 +1,7 @@
+[project]
+name = "vision"
+version = "0.1.0"
+description = "Module de vision des tables (squelette, dépendances ajoutées à l'étape du module vision)."
+readme = "README.md"
+requires-python = ">=3.15.2"
+dependencies = []
