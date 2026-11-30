@@ -41,9 +41,22 @@ export type AuthenticatedCamera = NonNullable<Awaited<ReturnType<typeof authenti
 
 const isoDate = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
 
+const point = z.tuple([z.number().finite(), z.number().finite()]);
+
 export const heartbeatSchema = z.object({
   camera_id: z.uuid().optional(),
+  /** Zones des tables dans l'image de la caméra : sert à créer le plan de salle automatiquement. */
+  layout: z
+    .object({
+      resolution: z.tuple([z.number().int().min(1).max(20_000), z.number().int().min(1).max(20_000)]),
+      tables: z
+        .array(z.object({ label: z.string().trim().min(1).max(50), polygon: z.array(point).min(3).max(64) }))
+        .max(200),
+    })
+    .optional(),
 });
+
+export type HeartbeatPayload = z.infer<typeof heartbeatSchema>;
 
 export const eventsPayloadSchema = z.object({
   camera_id: z.uuid().optional(),
@@ -64,10 +77,13 @@ export const eventsPayloadSchema = z.object({
 export type EventsPayload = z.infer<typeof eventsPayloadSchema>;
 
 /** Enregistre la présence de la caméra et renvoie la configuration attendue côté service. */
-export async function recordHeartbeat(camera: AuthenticatedCamera) {
+export async function recordHeartbeat(camera: AuthenticatedCamera, layout?: HeartbeatPayload["layout"]) {
   await db
     .update(cameras)
-    .set({ lastSeenAt: sql`now()` })
+    .set({
+      lastSeenAt: sql`now()`,
+      ...(layout ? { layout: { ...layout, updatedAt: new Date().toISOString() } } : {}),
+    })
     .where(eq(cameras.id, camera.id));
   const tables = await db
     .select({ label: diningTables.label })
@@ -108,7 +124,8 @@ export async function ingestEvents(camera: AuthenticatedCamera, events: EventsPa
 
       const values =
         event.type === "table_freed"
-          ? { status: "free" as const, people: 0, occupiedSince: null }
+          ? // La table se libère : les informations de service du passage précédent sont effacées.
+            { status: "free" as const, people: 0, occupiedSince: null, service: null }
           : {
               status: "occupied" as const,
               people: event.people,

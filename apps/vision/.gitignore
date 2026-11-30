@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .env
+config/demo/
+config/zones.json
+.env.*
+!.env.example

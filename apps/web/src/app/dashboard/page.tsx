@@ -1,59 +1,82 @@
-import { LayoutGridIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
-import { signOutAction } from "@/app/(auth)/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageLoading } from "@/components/dashboard/page-loading";
+import { getFloorPlan } from "@/lib/floor-plan-store";
+import { upcomingByTable } from "@/lib/reservations";
+import { getSalleSnapshot, getUserRestaurant } from "@/lib/salle";
+import { listServers } from "@/lib/servers";
 import { requireUser } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Tableau de bord" };
+import { LiveFloor } from "./live/live-floor";
+import styles from "./live/live-floor.module.css";
 
-async function DashboardCard() {
-  // Vérification de la session en base : redirige vers /login si elle est absente ou expirée.
+export const metadata: Metadata = { title: "En direct" };
+
+/** Vue d'ensemble : le plan de salle en direct. */
+async function Overview({ searchParams }: { searchParams: PageProps<"/dashboard">["searchParams"] }) {
   const user = await requireUser();
+  const restaurant = await getUserRestaurant(user.id);
+
+  if (!restaurant) {
+    return (
+      <section className={styles.notice}>
+        <h2>Aucun restaurant rattaché à votre compte</h2>
+        <p>En développement, rattachez-le au restaurant de démonstration :</p>
+        <pre>
+          pnpm db:seed{"\n"}pnpm db:attach-user {user.email}
+        </pre>
+      </section>
+    );
+  }
+
+  // Chargement initial (tables, caméras, dernières actions, plan), puis mises à jour en temps réel côté client.
+  const [snapshot, plan, reserved, servers, query] = await Promise.all([
+    getSalleSnapshot(restaurant.id),
+    getFloorPlan(restaurant.id),
+    upcomingByTable(restaurant.id),
+    listServers(restaurant.id),
+    searchParams,
+  ]);
+  // `?table=…` ouvre le volet de cette table, `?vue=serveurs` l'onglet des carrés (liens des autres onglets).
+  const wantedTable = Array.isArray(query.table) ? query.table[0] : query.table;
+  // Une table libre qui a une réservation dans les heures qui viennent s'affiche « Réservée ».
+  const tables = snapshot.tables.map((table) => {
+    const next = reserved.get(table.id);
+    return next && table.status === "free" && !table.service?.step
+      ? {
+          ...table,
+          service: {
+            ...table.service,
+            step: "reserved" as const,
+            reservedAt: next.time,
+            guest: next.guestName,
+          },
+        }
+      : table;
+  });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl">Hello World 👋</CardTitle>
-        <CardDescription>
-          Connecté en tant que <span className="font-medium text-foreground">{user.email}</span>
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">Bienvenue sur votre espace.</p>
-        <Link href="/dashboard/salle" className={buttonVariants({ size: "lg", className: "w-full" })}>
-          <LayoutGridIcon aria-hidden />
-          Salle
-        </Link>
-      </CardContent>
-      <CardFooter>
-        <form action={signOutAction} className="w-full">
-          <Button type="submit" variant="outline" size="lg" className="w-full">
-            Se déconnecter
-          </Button>
-        </form>
-      </CardFooter>
-    </Card>
+    <LiveFloor
+      restaurantId={restaurant.id}
+      initialView={query.vue === "serveurs" ? "servers" : "plan"}
+      initialTableId={tables.some((table) => table.id === wantedTable) ? (wantedTable ?? null) : null}
+      initial={{
+        generatedAt: snapshot.generatedAt,
+        tables,
+        cameras: snapshot.cameras,
+        events: snapshot.events,
+        plan,
+        servers,
+      }}
+    />
   );
 }
 
-function DashboardSkeleton() {
+export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
-    <div className="h-56 animate-pulse rounded-xl bg-card ring-1 ring-border" aria-label="Chargement…" />
-  );
-}
-
-export default function DashboardPage() {
-  return (
-    <main className="flex flex-1 items-center justify-center bg-muted px-4 py-12">
-      <div className="w-full max-w-md">
-        <Suspense fallback={<DashboardSkeleton />}>
-          <DashboardCard />
-        </Suspense>
-      </div>
-    </main>
+    <Suspense fallback={<PageLoading standalone />}>
+      <Overview searchParams={searchParams} />
+    </Suspense>
   );
 }

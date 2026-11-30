@@ -15,7 +15,8 @@
         "SMTP_USER",
         "SMTP_PASSWORD",
         "SMTP_SECURE",
-        "EMAIL_FROM"
+        "EMAIL_FROM",
+        "VISION_PREVIEW_URLS"
       ],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
     },

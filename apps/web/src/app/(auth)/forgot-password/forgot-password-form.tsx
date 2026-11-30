@@ -1,13 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Form } from "@react-spectrum/s2";
+import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { TextField } from "@/components/auth/text-field";
-import { Button } from "@/components/ui/button";
-import { FieldGroup } from "@/components/ui/field";
 import { forgotPasswordSchema } from "@/lib/validations/auth";
 
 import { forgotPasswordAction } from "../actions";
@@ -32,15 +32,23 @@ export function ForgotPasswordForm() {
   });
 
   if (successMessage) {
-    return <FormMessage variant="success">{successMessage}</FormMessage>;
+    return (
+      <FormMessage variant="success" title="Demande envoyée">
+        {successMessage}
+      </FormMessage>
+    );
   }
 
   const rootError = form.formState.errors.root?.message;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
-      {rootError ? <FormMessage variant="error">{rootError}</FormMessage> : null}
-      <FieldGroup>
+    <div className={style({ display: "flex", flexDirection: "column", gap: 24 })}>
+      {rootError ? (
+        <FormMessage variant="error" title="Envoi impossible">
+          {rootError}
+        </FormMessage>
+      ) : null}
+      <Form onSubmit={onSubmit} validationBehavior="aria">
         <TextField
           control={form.control}
           name="email"
@@ -48,10 +56,16 @@ export function ForgotPasswordForm() {
           type="email"
           autoComplete="email"
         />
-      </FieldGroup>
-      <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-        {isPending ? "Envoi…" : "Envoyer le lien"}
-      </Button>
-    </form>
+        <Button
+          type="submit"
+          variant="primary"
+          size="L"
+          isPending={isPending}
+          styles={style({ marginTop: 8 })}
+        >
+          Envoyer le lien
+        </Button>
+      </Form>
+    </div>
   );
 }

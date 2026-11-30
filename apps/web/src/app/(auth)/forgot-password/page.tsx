@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthCard } from "@/components/auth/auth-card";
+import { Link } from "@/components/s2";
 
 import { ForgotPasswordForm } from "./forgot-password-form";
 
@@ -9,21 +9,12 @@ export const metadata: Metadata = { title: "Mot de passe oublié" };
 
 export default function ForgotPasswordPage() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Mot de passe oublié</CardTitle>
-        <CardDescription>
-          Indiquez votre adresse e-mail : nous vous enverrons un lien de réinitialisation.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ForgotPasswordForm />
-      </CardContent>
-      <CardFooter className="justify-center text-sm">
-        <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
-          Retour à la connexion
-        </Link>
-      </CardFooter>
-    </Card>
+    <AuthCard
+      title="Mot de passe oublié"
+      description="Indiquez votre adresse e-mail : nous vous enverrons un lien de réinitialisation."
+      footer={<Link href="/login">Retour à la connexion</Link>}
+    >
+      <ForgotPasswordForm />
+    </AuthCard>
   );
 }

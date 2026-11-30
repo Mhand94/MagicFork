@@ -1,0 +1,42 @@
+{
+  "cameras": [
+    {
+      "name": "Salle principale",
+      "args": [
+        "--env-file",
+        ".env",
+        "--source",
+        "config/demo/cctv-coworking-cafe.webm",
+        "--zones",
+        "config/zones.salle-principale.json",
+        "--preview-port",
+        "8765",
+        "--occupy-after",
+        "2",
+        "--free-after",
+        "3",
+        "--fps",
+        "2"
+      ]
+    },
+    {
+      "name": "Mezzanine",
+      "args": [
+        "--env-file",
+        ".env.mezzanine",
+        "--source",
+        "config/demo/cctv-groupe-table.webm",
+        "--zones",
+        "config/zones.mezzanine.json",
+        "--preview-port",
+        "8766",
+        "--occupy-after",
+        "2",
+        "--free-after",
+        "3",
+        "--fps",
+        "2"
+      ]
+    }
+  ]
+}

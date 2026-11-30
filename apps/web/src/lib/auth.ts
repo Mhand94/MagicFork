@@ -22,7 +22,7 @@ function sendInBackground(to: string, content: Parameters<typeof sendEmail>[1]) 
 }
 
 export const auth = betterAuth({
-  appName: "Restaurant SaaS",
+  appName: "Magic Fork",
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: [env.BETTER_AUTH_URL],

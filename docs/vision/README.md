@@ -57,3 +57,44 @@ Puis ouvrez `/dashboard/salle` (le serveur web doit tourner : `pnpm dev` à la r
 | [DEPANNAGE.md](./DEPANNAGE.md)                         | Problèmes fréquents et solutions                                   |
 | [RGPD.md](./RGPD.md)                                   | Données collectées, obligations du restaurant                      |
 | [LIMITES-ET-EVOLUTIONS.md](./LIMITES-ET-EVOLUTIONS.md) | Limites actuelles et pistes d'évolution                            |
+
+## Mode démonstration (sans caméra)
+
+Pour présenter le tableau de bord sans caméra ni IA, le simulateur joue un service réaliste : caméra en ligne,
+tables déjà occupées depuis quelques minutes, puis arrivées, départs et changements de couverts toutes les
+12 à 30 secondes. Il passe par la **même API** que le service vision : le temps réel, les notifications et le
+son fonctionnent exactement comme en production.
+
+```bash
+pnpm dev            # le tableau de bord doit tourner
+pnpm demo:salle     # Ctrl+C pour arrêter
+```
+
+Options (depuis `apps/vision`) : `uv run python -m vision.demo --speed 2` (deux fois plus vite),
+`--occupancy 0.8` (salle plus remplie), `--seed 42` (démo reproductible).
+
+## Démonstration avec deux caméras de vidéosurveillance (recommandé)
+
+Deux services vision tournent en parallèle, chacun sur une vidéo en plongée, et le tableau de bord
+(`/dashboard/salle`) affiche la caméra choisie en grand, les autres en vignettes, toutes analysées en direct.
+
+| Caméra           | Vidéo (`apps/vision/config/demo/`) | Zones                         | Tables                                   |
+| ---------------- | ---------------------------------- | ----------------------------- | ---------------------------------------- |
+| Salle principale | `cctv-coworking-cafe.webm`         | `zones.salle-principale.json` | T1, T2 (un client entre et s'assoit), T3 |
+| Mezzanine        | `cctv-groupe-table.webm`           | `zones.mezzanine.json`        | T4 (groupe de 3), T5, T6                 |
+
+```bash
+pnpm db:seed --rotate-key --write-env   # 2 caméras, clés écrites dans apps/vision/.env et .env.mezzanine
+# apps/web/.env.local :
+#   VISION_PREVIEW_URLS=http://127.0.0.1:8765/stream,http://127.0.0.1:8766/stream
+pnpm dev          # tableau de bord
+pnpm demo:video   # les deux caméras (config/cameras.demo.json), Ctrl+C pour tout arrêter
+```
+
+- Les vidéos de démonstration sont des aperçus Shutterstock filigranés : achetez la licence avant toute
+  présentation publique ou commerciale. Elles ne sont pas versionnées (`config/demo/` est ignoré par git).
+- Délais raccourcis pour des vidéos de 8 à 10 s : `--occupy-after 2 --free-after 3` (en production : 10 s / 30 s).
+- Les cœurs du processeur sont partagés entre les caméras : sur CPU, comptez environ 1 analyse par seconde
+  et par caméra, ce qui suffit pour ces délais.
+- Les aperçus (`--preview-port`) écoutent uniquement sur `127.0.0.1`, n'enregistrent rien et restent
+  désactivés par défaut.

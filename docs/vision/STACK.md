@@ -42,18 +42,20 @@ Python **3.15.2** (géré par uv 0.13.10).
 
 ## Tableau de bord (`apps/web`)
 
-| Outil                        | Version        | Licence    | Rôle dans le module                                                 |
-| ---------------------------- | -------------- | ---------- | ------------------------------------------------------------------- |
-| `next`                       | 16.4.6         | MIT        | Page `/dashboard/salle`, API d'ingestion, flux SSE (route handlers) |
-| `react` / `react-dom`        | 19.3.1         | MIT        | Interface                                                           |
-| `drizzle-orm`                | 0.45.4         | Apache 2.0 | Schéma, requêtes typées, migrations (`drizzle-kit` 0.31.11)         |
-| `postgres` (postgres.js)     | 4.1.1          | Unlicense  | Pilote PostgreSQL + `LISTEN` pour le temps réel                     |
-| `better-auth`                | 1.7.29         | MIT        | Session de l'utilisateur (accès réservé aux membres du restaurant)  |
-| `zustand`                    | 5.1.0          | MIT        | État du plan de salle côté navigateur, préférence « son » persistée |
-| `sonner`                     | 2.0.8          | MIT        | Notifications « Table T4 occupée · 2 personnes »                    |
-| shadcn/ui + `@base-ui/react` | 4.23.1 / 1.9.0 | MIT        | Composants `Card`, `Badge`, `Switch`, `Skeleton`                    |
-| `zod`                        | 4.6.7          | MIT        | Validation des événements reçus et des notifications PostgreSQL     |
-| PostgreSQL (Docker)          | 19.0           | PostgreSQL | Base locale, triggers `NOTIFY`                                      |
+| Outil                        | Version        | Licence    | Rôle dans le module                                                                                    |
+| ---------------------------- | -------------- | ---------- | ------------------------------------------------------------------------------------------------------ |
+| `next`                       | 16.4.6         | MIT        | Page `/dashboard/salle`, API d'ingestion, flux SSE (route handlers)                                    |
+| `react` / `react-dom`        | 19.3.1         | MIT        | Interface                                                                                              |
+| `drizzle-orm`                | 0.45.4         | Apache 2.0 | Schéma, requêtes typées, migrations (`drizzle-kit` 0.31.11)                                            |
+| `postgres` (postgres.js)     | 4.1.1          | Unlicense  | Pilote PostgreSQL + `LISTEN` pour le temps réel                                                        |
+| `better-auth`                | 1.7.29         | MIT        | Session de l'utilisateur (accès réservé aux membres du restaurant)                                     |
+| `zustand`                    | 5.1.0          | MIT        | État du plan de salle côté navigateur, préférence « son » persistée                                    |
+| `motion`                     | 14.14.0        | MIT        | Animations : entrée de page, chiffres animés, halo de changement d'état, journal, changement de caméra | Bibliothèque d'animation de référence pour React 19, respecte « réduire les animations » |
+| `@phosphor-icons/react`      | 2.1.10         | MIT        | Icônes de toute l'interface (import `/ssr`, compatible composants serveur)                             | Jeu cohérent de 6 graisses (regular, fill, duotone…), remplace Lucide                    |
+| `sonner`                     | 2.0.8          | MIT        | Notifications « Table T4 occupée · 2 personnes »                                                       |
+| shadcn/ui + `@base-ui/react` | 4.23.1 / 1.9.0 | MIT        | Composants `Card`, `Badge`, `Switch`, `Skeleton`                                                       |
+| `zod`                        | 4.6.7          | MIT        | Validation des événements reçus et des notifications PostgreSQL                                        |
+| PostgreSQL (Docker)          | 19.0           | PostgreSQL | Base locale, triggers `NOTIFY`                                                                         |
 
 ## Alternatives écartées
 

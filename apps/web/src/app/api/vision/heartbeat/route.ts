@@ -20,5 +20,5 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json(await recordHeartbeat(camera));
+  return NextResponse.json(await recordHeartbeat(camera, parsed.data.layout));
 }

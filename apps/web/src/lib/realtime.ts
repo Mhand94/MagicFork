@@ -5,6 +5,7 @@ import { EventEmitter } from "node:events";
 import { z } from "zod";
 
 import { pgClient } from "@/db";
+import { tableServiceSchema } from "@/lib/table-service";
 import type { SalleRealtimeMessage } from "@/lib/salle-types";
 
 /**
@@ -29,6 +30,7 @@ const notificationSchema = z.discriminatedUnion("kind", [
       people: z.number().int(),
       occupied_since: isoOrNull,
       updated_at: iso,
+      service: tableServiceSchema.nullable().default(null),
     }),
   }),
   z.object({
@@ -62,6 +64,7 @@ function toMessage(notification: z.infer<typeof notificationSchema>): SalleRealt
           people: d.people,
           occupiedSince: d.occupied_since,
           updatedAt: d.updated_at,
+          service: d.service,
         },
       };
     }

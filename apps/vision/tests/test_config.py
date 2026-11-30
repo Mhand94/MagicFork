@@ -82,3 +82,16 @@ def test_description_de_source_sans_identifiants() -> None:
 
     assert describe_source("rtsp://admin:secret@192.168.1.20:554/live") == "rtsp://192.168.1.20:554/live"
     assert describe_source(0) == "webcam 0"
+
+
+def test_variable_vide_ignoree(isolated_env: Path) -> None:
+    (isolated_env / ".env").write_text("VISION_PREVIEW_PORT=\nVISION_FPS=\n", encoding="utf-8")
+    settings = load_settings(["--dry-run"])
+    assert settings.preview_port is None
+    assert settings.fps == 5
+
+
+def test_port_apercu() -> None:
+    assert load_settings(["--dry-run", "--preview-port", "8765"]).preview_port == 8765
+    with pytest.raises(ValidationError):
+        load_settings(["--dry-run", "--preview-port", "80"])  # ports privilégiés refusés

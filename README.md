@@ -1,4 +1,4 @@
-# Restaurant SaaS
+# Magic Fork
 
 Plateforme SaaS pour restaurants. Monorepo Turborepo + pnpm.
 
@@ -17,7 +17,8 @@ Versions exactes : voir [`VERSIONS.md`](./VERSIONS.md).
 - **Tailwind CSS v4** (configuration en CSS) + **shadcn/ui** (base Base UI) avec le thème **Wedges**
 - **PostgreSQL 19** en local (Docker) + **Drizzle ORM** (migrations SQL versionnées)
 - **Better Auth** : e-mail + mot de passe, confirmation d'adresse, réinitialisation
-- **React Hook Form + Zod** (validation client ET serveur), **Zustand** (installé pour la suite)
+- **React Hook Form + Zod** (validation client ET serveur), **Zustand** (état du plan de salle)
+- **Motion** (animations, respecte « réduire les animations ») + **Phosphor** (icônes, import `@phosphor-icons/react/ssr`)
 - **Mailpit** : boîte mail locale qui capture tous les e-mails envoyés en développement
 
 ## Prérequis
@@ -48,18 +49,20 @@ pnpm dev            # http://localhost:3000
 
 ## Scripts
 
-| Commande                            | Rôle                                                              |
-| ----------------------------------- | ----------------------------------------------------------------- |
-| `pnpm dev` / `pnpm build`           | Développement / build de production                               |
-| `pnpm lint` / `pnpm typecheck`      | ESLint / vérification TypeScript                                  |
-| `pnpm format` / `pnpm format:check` | Prettier (avec tri des classes Tailwind)                          |
-| `pnpm db:up` / `pnpm db:down`       | Démarre / arrête PostgreSQL et Mailpit                            |
-| `pnpm db:generate`                  | Génère une migration SQL après une modification du schéma Drizzle |
-| `pnpm db:migrate`                   | Applique les migrations                                           |
-| `pnpm db:studio`                    | Explorateur de base Drizzle Studio                                |
-| `pnpm db:seed`                      | Crée le « Restaurant Démo » (6 tables, 1 caméra + sa clé)         |
-| `pnpm db:attach-user <email>`       | Rattache un compte au restaurant de démo (rôle propriétaire)      |
-| `pnpm --filter web auth:generate`   | Régénère le schéma des tables Better Auth                         |
+| Commande                            | Rôle                                                                 |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `pnpm dev` / `pnpm build`           | Développement / build de production                                  |
+| `pnpm lint` / `pnpm typecheck`      | ESLint / vérification TypeScript                                     |
+| `pnpm format` / `pnpm format:check` | Prettier (avec tri des classes Tailwind)                             |
+| `pnpm db:up` / `pnpm db:down`       | Démarre / arrête PostgreSQL et Mailpit                               |
+| `pnpm db:generate`                  | Génère une migration SQL après une modification du schéma Drizzle    |
+| `pnpm db:migrate`                   | Applique les migrations                                              |
+| `pnpm db:studio`                    | Explorateur de base Drizzle Studio                                   |
+| `pnpm db:seed`                      | Crée le « Restaurant Démo » (6 tables, 1 caméra + sa clé)            |
+| `pnpm db:attach-user <email>`       | Rattache un compte au restaurant de démo (rôle propriétaire)         |
+| `pnpm db:create-admin`              | Compte de développement confirmé (`admin@admin.test` / `adminadmin`) |
+| `pnpm demo:salle`                   | Simulateur de service pour présenter le plan de salle sans caméra    |
+| `pnpm --filter web auth:generate`   | Régénère le schéma des tables Better Auth                            |
 
 ## Authentification
 

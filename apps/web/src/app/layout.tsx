@@ -1,25 +1,33 @@
-import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
-
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
-
+import "@react-spectrum/s2/page.css";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+
+import { SpectrumProvider } from "@/components/spectrum-provider";
+
+// Police libre d'Adobe (Source Sans 3, licence OFL), servie par le site depuis le paquet npm :
+// aucune requête vers un service tiers, ni à la compilation ni dans le navigateur. Elle remplace
+// Adobe Clean (réservée aux produits Adobe) via la variable prévue par Spectrum 2.
+const sourceSans = localFont({
+  src: "../../node_modules/@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2",
+  weight: "200 900",
+  variable: "--s2-font-family-sans",
+  display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
+// Police du tableau de bord (Figtree, licence OFL), servie elle aussi par le site.
+const figtree = localFont({
+  src: "../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2",
+  weight: "300 900",
+  variable: "--font-dash",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Restaurant SaaS",
-    template: "%s · Restaurant SaaS",
+    default: "Magic Fork",
+    template: "%s · Magic Fork",
   },
   description: "La plateforme qui simplifie la gestion de votre restaurant.",
   robots: { index: false, follow: false },
@@ -27,17 +35,6 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="fr"
-      suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          {children}
-          <Toaster richColors position="top-center" />
-        </ThemeProvider>
-      </body>
-    </html>
+    <SpectrumProvider className={`${sourceSans.variable} ${figtree.variable}`}>{children}</SpectrumProvider>
   );
 }

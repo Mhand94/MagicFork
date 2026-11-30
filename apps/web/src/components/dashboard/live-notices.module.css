@@ -1,0 +1,297 @@
+/*
+ * Notifications du tableau de bord : une icône flottante accrochée au bord droit, et le petit volet
+ * qui s'ouvre à côté. Habillage selon le design system (jetons --ds-*) : aplats sans ombre ni dégradé,
+ * panneau à coins de 4 px, contrôles en pilule ; le vert ne sert qu'à l'appel en cours.
+ */
+
+.dock {
+  position: fixed;
+  top: 42%;
+  right: 0;
+  z-index: 70;
+  font-family: var(--font-dash), system-ui, sans-serif;
+}
+
+/* L'icône flottante : une languette arrondie côté écran, collée au bord. */
+.tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 58);
+  padding: 0 0 0 calc(var(--u) * 4);
+  border: 1px solid var(--ds-line-strong);
+  border-right: 0;
+  border-radius: var(--ds-radius-pill) 0 0 var(--ds-radius-pill);
+  background: var(--ds-surface-2);
+  color: var(--ds-text);
+  cursor: pointer;
+}
+
+.tab:hover,
+.tab[aria-expanded="true"] {
+  background: var(--ds-cream);
+  color: var(--ds-ink);
+}
+
+.tab svg {
+  width: calc(var(--u) * 21);
+  height: calc(var(--u) * 21);
+}
+
+.tab[data-live] {
+  border-color: var(--ds-live);
+}
+
+.tab:focus-visible,
+.sound:focus-visible,
+.close:focus-visible,
+.item:focus-visible {
+  outline: 2px solid var(--ds-cream);
+  outline-offset: 2px;
+}
+
+.count {
+  position: absolute;
+  top: calc(var(--u) * -9);
+  left: calc(var(--u) * -9);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: calc(var(--u) * 22);
+  height: calc(var(--u) * 22);
+  padding: 0 calc(var(--u) * 5);
+  border: 2px solid var(--ds-canvas);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-cream);
+  color: var(--ds-ink);
+  font-size: calc(var(--u) * 12);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Le volet : il sort à gauche de l'icône, par-dessus la page. */
+.panel {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--u) * 52);
+  box-sizing: border-box;
+  width: calc(var(--u) * 392);
+  max-height: 72dvh;
+  overflow-y: auto;
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-surface-2);
+  color: var(--ds-text);
+  transform: translateY(-50%);
+  animation: slide-in 0.2s ease-out;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ds-stone) transparent;
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--u) * 24), -50%);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  padding: calc(var(--u) * 12) calc(var(--u) * 12) calc(var(--u) * 12) calc(var(--u) * 18);
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: calc(var(--u) * 16.5);
+  font-weight: 600;
+}
+
+.sound {
+  height: calc(var(--u) * 30);
+  padding: 0 calc(var(--u) * 12);
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-radius-pill);
+  background: none;
+  color: var(--ds-text-2);
+  font: inherit;
+  font-size: calc(var(--u) * 13);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sound[aria-pressed="true"] {
+  color: var(--ds-text);
+}
+
+.sound:hover,
+.close:hover {
+  background: var(--ds-hover);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 30);
+  height: calc(var(--u) * 30);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ds-text-2);
+  font: inherit;
+  font-size: calc(var(--u) * 22);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.empty {
+  margin: 0;
+  padding: calc(var(--u) * 18);
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 14.5);
+  line-height: 1.5;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 14) calc(var(--u) * 18);
+  border-bottom: 1px solid var(--ds-line);
+  color: inherit;
+  text-decoration: none;
+  outline-offset: -2px;
+}
+
+.list li:last-child .item {
+  border-bottom: 0;
+}
+
+.item:hover {
+  background: var(--ds-hover);
+}
+
+/* Appel en cours : repère vert sur le bord. */
+.item[data-live]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--u) * 3);
+  background: var(--ds-live);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--u) * 38);
+  height: calc(var(--u) * 38);
+  border: 1px solid var(--ds-line-strong);
+  border-radius: 50%;
+  color: var(--ds-text);
+}
+
+.icon svg {
+  width: calc(var(--u) * 19);
+  height: calc(var(--u) * 19);
+}
+
+.item[data-live] .icon {
+  border-color: var(--ds-live);
+  color: var(--ds-live);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 3);
+  min-width: 0;
+}
+
+.itemTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  font-size: calc(var(--u) * 15);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.liveTag {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 2) calc(var(--u) * 9);
+  border: 1px solid var(--ds-live);
+  border-radius: var(--ds-radius-pill);
+  color: var(--ds-live);
+  font-size: calc(var(--u) * 12);
+  font-weight: 600;
+}
+
+.liveTag::before {
+  content: "";
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+  border-radius: 50%;
+  background: currentColor;
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+.body {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ds-text-2);
+  font-size: calc(var(--u) * 14);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.time {
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 12.5);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .panel {
+    width: min(86vw, calc(var(--u) * 392));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .liveTag::before {
+    animation: none;
+  }
+}

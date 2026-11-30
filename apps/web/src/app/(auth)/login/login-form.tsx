@@ -1,14 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import { Button, Form, Link } from "@react-spectrum/s2";
+import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { useTransition } from "react";
 import { useForm } from "react-hook-form";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { TextField } from "@/components/auth/text-field";
-import { Button } from "@/components/ui/button";
-import { FieldGroup } from "@/components/ui/field";
 import { loginSchema } from "@/lib/validations/auth";
 
 import { loginAction } from "../actions";
@@ -34,9 +33,13 @@ export function LoginForm() {
   const rootError = form.formState.errors.root?.message;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
-      {rootError ? <FormMessage variant="error">{rootError}</FormMessage> : null}
-      <FieldGroup>
+    <div className={style({ display: "flex", flexDirection: "column", gap: 24 })}>
+      {rootError ? (
+        <FormMessage variant="error" title="Connexion impossible">
+          {rootError}
+        </FormMessage>
+      ) : null}
+      <Form onSubmit={onSubmit} validationBehavior="aria">
         <TextField
           control={form.control}
           name="email"
@@ -51,18 +54,19 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
         />
-      </FieldGroup>
-      <div className="flex flex-col gap-3">
-        <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-          {isPending ? "Connexion…" : "Se connecter"}
-        </Button>
-        <Link
-          href="/forgot-password"
-          className="self-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        <Button
+          type="submit"
+          variant="primary"
+          size="L"
+          isPending={isPending}
+          styles={style({ marginTop: 8 })}
         >
-          Mot de passe oublié ?
-        </Link>
-      </div>
-    </form>
+          Se connecter
+        </Button>
+      </Form>
+      <Link href="/forgot-password" variant="secondary" styles={style({ alignSelf: "center" })}>
+        Mot de passe oublié ?
+      </Link>
+    </div>
   );
 }

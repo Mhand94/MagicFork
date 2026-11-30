@@ -1,16 +1,39 @@
+import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+
+import { LogoIcon } from "@/components/dashboard/icons";
+import { FadeIn } from "@/components/motion/fade-in";
+
+import brand from "./brand.module.css";
+
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-muted px-4 py-12">
-      <div className="mb-8 flex items-center gap-2">
-        <span
-          aria-hidden
-          className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground shadow-sm"
-        >
-          R
-        </span>
-        <span className="text-base font-semibold tracking-tight">Restaurant SaaS</span>
-      </div>
-      <div className="w-full max-w-sm">{children}</div>
+    <main
+      className={style({
+        flexGrow: 1,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        paddingX: 16,
+        paddingY: 48,
+      })}
+      style={{ backgroundColor: "var(--ds-canvas)" }}
+    >
+      <FadeIn
+        className={style({
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 12,
+          marginBottom: 32,
+        })}
+      >
+        <LogoIcon className={brand.logo} />
+        <span className={brand.wordmark}>Magic Fork</span>
+      </FadeIn>
+      <FadeIn delay={0.08} className={style({ width: "full", maxWidth: 400 })}>
+        {children}
+      </FadeIn>
     </main>
   );
 }

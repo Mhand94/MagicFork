@@ -15,12 +15,15 @@
     "db:migrate": "pnpm --filter web db:migrate",
     "db:studio": "pnpm --filter web db:studio",
     "db:seed": "pnpm --filter web db:seed",
-    "db:attach-user": "pnpm --filter web db:attach-user"
+    "db:seed-floor": "pnpm --filter web db:seed-floor",
+    "db:seed-showcase": "pnpm --filter web db:seed-showcase",
+    "db:attach-user": "pnpm --filter web db:attach-user",
+    "db:create-admin": "pnpm --filter web db:create-admin",
+    "demo:salle": "uv run --directory apps/vision python -m vision.demo",
+    "demo:video": "uv run --directory apps/vision python -m vision.launcher config/cameras.demo.json"
   },
   "devDependencies": {
     "prettier": "3.10.1",
-    "prettier-plugin-tailwindcss": "0.8.1",
-    "tailwindcss": "4.3.5",
     "turbo": "2.11.13",
     "typescript": "7.0.2"
   },

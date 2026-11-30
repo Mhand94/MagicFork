@@ -1,0 +1,270 @@
+/*
+ * Onglet « Serveurs » : l'équipe à gauche, le plan des carrés à droite.
+ * Habillage selon le design system (jetons --ds-*) ; les panneaux, boutons et champs viennent de
+ * pages.module.css. La couleur de chaque serveur (--server) ne sert qu'à repérer son carré.
+ */
+
+.board {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 400) minmax(0, 1fr);
+  align-items: start;
+  gap: calc(var(--u) * 18);
+}
+
+.hint {
+  margin: 0;
+  padding: calc(var(--u) * 16) calc(var(--u) * 22);
+}
+
+/* ------------------------------------------------------------------ équipe */
+
+.add {
+  display: flex;
+  gap: calc(var(--u) * 10);
+  padding: calc(var(--u) * 16) calc(var(--u) * 22);
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.team {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member {
+  position: relative;
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.member:last-child {
+  border-bottom: 0;
+}
+
+.member[data-active] {
+  background: var(--ds-surface-2);
+}
+
+/* Repère crème du serveur choisi. */
+.member[data-active]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--u) * 3);
+  background: var(--ds-cream);
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+  padding-right: calc(var(--u) * 16);
+}
+
+.memberPick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: calc(var(--u) * 14);
+  min-width: 0;
+  padding: calc(var(--u) * 14) calc(var(--u) * 8) calc(var(--u) * 14) calc(var(--u) * 22);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline-offset: -2px;
+}
+
+.memberPick:focus-visible,
+.swatch:focus-visible,
+.table:focus-visible {
+  outline: 2px solid var(--ds-cream);
+  outline-offset: 2px;
+}
+
+.dot {
+  flex: none;
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 18);
+  border-radius: 50%;
+}
+
+.dot[data-none] {
+  border: 1px dashed var(--ds-line-strong);
+}
+
+.memberText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1);
+  min-width: 0;
+}
+
+.memberName {
+  overflow: hidden;
+  font-size: calc(var(--u) * 16.5);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.small {
+  flex: none;
+  height: calc(var(--u) * 32);
+  padding: 0 calc(var(--u) * 13);
+  font-size: calc(var(--u) * 13.5);
+}
+
+.edit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 12);
+  padding: calc(var(--u) * 4) calc(var(--u) * 22) calc(var(--u) * 18);
+}
+
+.editField {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 6);
+  width: 100%;
+}
+
+.editField input {
+  flex: none;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 8);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 10);
+}
+
+.swatch {
+  width: calc(var(--u) * 30);
+  height: calc(var(--u) * 30);
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatch[aria-pressed="true"] {
+  border-color: var(--ds-cream);
+  outline: 2px solid var(--ds-surface-2);
+  outline-offset: -4px;
+}
+
+/* ------------------------------------------------------------------ plan des carrés */
+
+.planArea {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 20);
+  padding: calc(var(--u) * 22);
+}
+
+/* Le plan garde les proportions de la salle et tient dans la hauteur de l'écran. */
+.plan {
+  position: relative;
+  width: min(100%, calc(var(--u) * 560 * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  margin: 0 auto;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.decor {
+  position: absolute;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-hover);
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--ds-line-strong);
+  border-radius: calc(var(--u) * 10);
+  background: var(--ds-surface-2);
+  color: var(--ds-text);
+  font: inherit;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.table[data-round] {
+  border-radius: 50%;
+}
+
+/* Table attribuée : aplat de la couleur du serveur, texte sombre. */
+.table[data-owned] {
+  border-color: var(--server);
+  background: var(--server);
+  color: var(--ds-ink);
+}
+
+/* Tables du serveur choisi : cerclées de crème. */
+.table[data-active] {
+  outline: 2px solid var(--ds-cream);
+  outline-offset: 2px;
+}
+
+.tableName {
+  font-size: calc(var(--u) * 15);
+  font-weight: 600;
+}
+
+.tableOwner {
+  max-width: 92%;
+  overflow: hidden;
+  font-size: calc(var(--u) * 11.5);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lasso {
+  position: absolute;
+  border: 1px dashed var(--ds-cream);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-hover);
+  pointer-events: none;
+}
+
+.unplaced {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 10);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 10);
+}
+
+.chips .table {
+  width: calc(var(--u) * 84);
+  height: calc(var(--u) * 58);
+}
+
+@media (max-width: 1100px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

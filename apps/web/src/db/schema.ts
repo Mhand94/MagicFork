@@ -4,3 +4,7 @@
 export * from "./auth-schema";
 // Module « Vision des tables ».
 export * from "./salle-schema";
+// Module « Réservations et agent téléphonique ».
+export * from "./reservation-schema";
+// Module « Avis » (avis Google recopiés pour les notifications et les rapports).
+export * from "./review-schema";

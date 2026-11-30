@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -12,6 +13,10 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+
+import type { CameraLayout, FloorPlan } from "@/lib/floor-plan";
+import type { AgentSettings } from "@/lib/reservation-rules";
+import type { TableService } from "@/lib/salle-types";
 
 import { user } from "./auth-schema";
 
@@ -36,6 +41,12 @@ const timestamps = {
 export const restaurants = pgTable("restaurants", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
+  /** Plan de salle (position des tables, murs, bar…) : voir src/lib/floor-plan.ts. */
+  floorPlan: jsonb("floor_plan").$type<FloorPlan>(),
+  /** Numéro de téléphone du restaurant (format E.164) : c'est lui qui relie un appel entrant au restaurant. */
+  phoneNumber: text("phone_number").unique(),
+  /** Réglages de l'agent téléphonique (horaires, durée d'une réservation…) ; null : valeurs par défaut. */
+  agentSettings: jsonb("agent_settings").$type<Partial<AgentSettings>>(),
   ...timestamps,
 });
 
@@ -68,9 +79,30 @@ export const cameras = pgTable(
     /** SHA-256 (hex) de la clé secrète de la caméra : la clé elle-même n'est jamais stockée. */
     apiKeyHash: text("api_key_hash").notNull().unique(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    /** Zones des tables dans l'image de la caméra, transmises par le service vision. */
+    layout: jsonb("layout").$type<CameraLayout>(),
     ...timestamps,
   },
   (table) => [index("cameras_restaurant_id_idx").on(table.restaurantId)],
+);
+
+/**
+ * Serveurs du restaurant. Chaque table peut être attribuée à un serveur : l'ensemble de ses tables
+ * forme son « carré ».
+ */
+export const servers = pgTable(
+  "servers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    restaurantId: uuid("restaurant_id")
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** Couleur du carré sur le plan (hexadécimal). */
+    color: text("color").notNull(),
+    ...timestamps,
+  },
+  (table) => [index("servers_restaurant_id_idx").on(table.restaurantId)],
 );
 
 export const diningTables = pgTable(
@@ -80,13 +112,21 @@ export const diningTables = pgTable(
     restaurantId: uuid("restaurant_id")
       .notNull()
       .references(() => restaurants.id, { onDelete: "cascade" }),
+    /** Nom technique, utilisé par le service vision (zones.json) : il ne change pas. */
     label: text("label").notNull(),
+    /** Nom affiché, modifiable par l'équipe (null : on affiche le nom technique). */
+    name: text("name"),
     seats: integer("seats"),
+    /** Caméra qui filme la table (facultatif) : sert à regrouper le plan de salle par caméra. */
+    cameraId: uuid("camera_id").references(() => cameras.id, { onDelete: "set null" }),
+    /** Serveur à qui la table est attribuée (son carré) ; null : table sans serveur attitré. */
+    serverId: uuid("server_id").references(() => servers.id, { onDelete: "set null" }),
     ...timestamps,
   },
   (table) => [
     unique("dining_tables_restaurant_label_unique").on(table.restaurantId, table.label),
     index("dining_tables_restaurant_id_idx").on(table.restaurantId),
+    index("dining_tables_camera_id_idx").on(table.cameraId),
     check("dining_tables_seats_positive", sql`${table.seats} is null or ${table.seats} > 0`),
   ],
 );
@@ -103,6 +143,8 @@ export const tableStatus = pgTable(
     status: tableState("status").default("free").notNull(),
     people: integer("people").default(0).notNull(),
     occupiedSince: timestamp("occupied_since", { withTimezone: true }),
+    /** Informations de service saisies par l'équipe (étape, client, serveur…), effacées à la libération. */
+    service: jsonb("service").$type<TableService>(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [

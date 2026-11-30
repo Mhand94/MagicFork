@@ -1,0 +1,62 @@
+/* Squelette de chargement des pages du tableau de bord (jetons --ds-* du design system). */
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 18);
+}
+
+.loading[data-standalone] {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 28) calc(var(--u) * 32);
+}
+
+.block {
+  display: block;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-surface-1);
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+.block[data-size="row"] {
+  height: calc(var(--u) * 86);
+}
+
+.block[data-size="tall"] {
+  height: calc(var(--u) * 300);
+  animation-delay: 0.15s;
+}
+
+.block[data-size="medium"] {
+  height: calc(var(--u) * 180);
+  animation-delay: 0.3s;
+}
+
+.loading[data-standalone] .block[data-size="tall"] {
+  flex: 1;
+  height: auto;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+  }
+}

@@ -1,9 +1,10 @@
+import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
+import { AuthCard } from "@/components/auth/auth-card";
 import { FormMessage } from "@/components/auth/form-message";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Link, ProgressCircle } from "@/components/s2";
 
 import { ResetPasswordForm } from "./reset-password-form";
 
@@ -22,16 +23,11 @@ async function ResetPasswordContent({
 
   if (error || typeof token !== "string" || token.length === 0) {
     return (
-      <div className="flex flex-col gap-4">
-        <FormMessage variant="error">
+      <div className={style({ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 })}>
+        <FormMessage variant="error" title="Lien expiré">
           Ce lien de réinitialisation est invalide ou a expiré. Faites une nouvelle demande.
         </FormMessage>
-        <Link
-          href="/forgot-password"
-          className="self-center text-sm font-medium text-primary underline-offset-4 hover:underline"
-        >
-          Demander un nouveau lien
-        </Link>
+        <Link href="/forgot-password">Demander un nouveau lien</Link>
       </div>
     );
   }
@@ -41,21 +37,18 @@ async function ResetPasswordContent({
 
 export default function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Nouveau mot de passe</CardTitle>
-        <CardDescription>Choisissez un nouveau mot de passe pour votre compte.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Suspense fallback={<p className="text-sm text-muted-foreground">Chargement…</p>}>
-          <ResetPasswordContent searchParams={searchParams} />
-        </Suspense>
-      </CardContent>
-      <CardFooter className="justify-center text-sm">
-        <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
-          Retour à la connexion
-        </Link>
-      </CardFooter>
-    </Card>
+    <AuthCard
+      title="Nouveau mot de passe"
+      description="Choisissez un nouveau mot de passe pour votre compte."
+      footer={<Link href="/login">Retour à la connexion</Link>}
+    >
+      <Suspense
+        fallback={
+          <ProgressCircle isIndeterminate aria-label="Chargement…" styles={style({ alignSelf: "center" })} />
+        }
+      >
+        <ResetPasswordContent searchParams={searchParams} />
+      </Suspense>
+    </AuthCard>
   );
 }

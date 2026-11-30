@@ -1,5 +1,4 @@
 import { createStore } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
 
 import type {
   SalleCamera,
@@ -73,23 +72,3 @@ export function createSalleStore(initial: SalleSnapshot) {
       }),
   }));
 }
-
-/** Préférences locales (stockées dans le navigateur uniquement). */
-type PreferencesState = {
-  soundEnabled: boolean;
-  setSoundEnabled: (enabled: boolean) => void;
-};
-
-export const usePreferences = createStore<PreferencesState>()(
-  persist(
-    (set) => ({
-      soundEnabled: true,
-      setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
-    }),
-    {
-      name: "salle-preferences",
-      storage: createJSONStorage(() => localStorage),
-      skipHydration: true,
-    },
-  ),
-);

@@ -1,0 +1,993 @@
+/*
+ * Page « En direct » : barre d'outils, plan de salle (vue « carte ») et éditeur de plan.
+ * Habillage selon le design system (jetons --ds-* de globals.css).
+ * var(--u) = 1 pixel de maquette pour l'interface ; var(--s) = 1 unité de plan (la vue le déplace
+ * et le met à l'échelle). La couleur vive est réservée aux statuts des tables.
+ */
+
+/*
+ * Le plan occupe toute la page dans un seul cadre : les barres et les boutons flottent à
+ * l'intérieur, par-dessus la carte.
+ */
+.page {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 18) calc(var(--u) * 22) calc(var(--u) * 22);
+  font-family: var(--font-dash), system-ui, sans-serif;
+}
+
+/* ------------------------------------------------------------------ barre d'outils */
+
+/* Barre flottante : seuls ses boutons captent la souris, le plan reste manipulable entre eux. */
+.toolbar {
+  position: absolute;
+  top: calc(var(--u) * 16);
+  right: calc(var(--u) * 16);
+  left: calc(var(--u) * 16);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  height: calc(var(--u) * 48);
+  pointer-events: none;
+}
+
+.toolbar > * {
+  pointer-events: auto;
+}
+
+.toolbar > .toolbarSpacer,
+.toolbar > .palette {
+  pointer-events: none;
+}
+
+.tabs {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  height: 100%;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-1);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 11);
+  margin: -1px;
+  padding: 0 calc(var(--u) * 28);
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: none;
+  color: var(--ds-text-2);
+  font: inherit;
+  font-size: calc(var(--u) * 16);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+
+.tab svg {
+  flex: none;
+  width: calc(var(--u) * 21);
+  height: calc(var(--u) * 21);
+}
+
+.tab:hover {
+  background: var(--ds-hover);
+  color: var(--ds-text);
+}
+
+.tabActive,
+.tabActive:hover {
+  background: var(--ds-cream);
+  color: var(--ds-ink);
+  font-weight: 600;
+}
+
+.tab:focus-visible,
+.select:focus-visible,
+.action:focus-visible,
+.chip:focus-visible,
+.mapButton:focus-visible,
+.viewport:focus-visible {
+  outline: 2px solid var(--ds-cream);
+  outline-offset: 2px;
+}
+
+.toolbarSpacer {
+  flex: 1;
+  min-width: calc(var(--u) * 12);
+}
+
+/* Dans l'éditeur, c'est la palette qui prend la place libre. */
+.palette + .toolbarSpacer {
+  flex: none;
+}
+
+.select,
+.action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+  box-sizing: border-box;
+  height: calc(var(--u) * 48);
+  margin-left: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 20);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-1);
+  color: var(--ds-text);
+  font: inherit;
+  font-size: calc(var(--u) * 16);
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+
+.select {
+  justify-content: space-between;
+}
+
+.select:hover,
+.action:hover {
+  border-color: var(--ds-line-strong);
+  background: var(--ds-surface-2);
+}
+
+.select svg,
+.action svg {
+  flex: none;
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 18);
+}
+
+.select svg {
+  color: var(--ds-text-3);
+}
+
+.selectZone {
+  min-width: calc(var(--u) * 150);
+}
+
+.selectStatus {
+  min-width: calc(var(--u) * 150);
+}
+
+.actionPrimary,
+.actionPrimary:hover {
+  border-color: var(--ds-cream);
+  background: var(--ds-cream);
+  color: var(--ds-ink);
+  font-weight: 600;
+}
+
+.action[data-disabled] {
+  border-color: var(--ds-line);
+  background: var(--ds-surface-1);
+  color: var(--ds-stone);
+  cursor: default;
+}
+
+/* Éditeur : ce qu'on peut ajouter au plan. Les boutons passent à la ligne s'ils manquent de place. */
+.palette {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: flex-start;
+  gap: calc(var(--u) * 8);
+  min-width: 0;
+  padding-top: calc(var(--u) * 4);
+  pointer-events: none;
+}
+
+.palette > * {
+  pointer-events: auto;
+}
+
+.paletteLabel {
+  display: flex;
+  align-items: center;
+  height: calc(var(--u) * 40);
+  padding: 0 calc(var(--u) * 14);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-1);
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 12.5);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  height: calc(var(--u) * 40);
+  padding: 0 calc(var(--u) * 15) 0 calc(var(--u) * 11);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-1);
+  color: var(--ds-text);
+  font: inherit;
+  font-size: calc(var(--u) * 14.5);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+
+.chip svg {
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+  color: var(--ds-text-3);
+}
+
+.chip:hover {
+  border-color: var(--ds-line-strong);
+  background: var(--ds-surface-2);
+}
+
+.saveState {
+  padding: calc(var(--u) * 8) calc(var(--u) * 14);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-1);
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 14.5);
+  white-space: nowrap;
+}
+
+.saveState[data-state="saved"] {
+  color: var(--ds-live);
+}
+
+.saveState[data-state="error"] {
+  color: #f08a8a;
+}
+
+.error {
+  position: absolute;
+  top: calc(var(--u) * 76);
+  left: calc(var(--u) * 16);
+  z-index: 4;
+  margin: 0;
+  padding: calc(var(--u) * 10) calc(var(--u) * 16);
+  border: 1px solid #b3282d;
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-surface-1);
+  color: #f3b1b1;
+  font-size: calc(var(--u) * 15);
+}
+
+/* ------------------------------------------------------------------ plan de salle (vue « carte ») */
+
+/* Le cadre : il contient la carte et tout ce qui flotte dessus. */
+.floor {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ds-line-strong);
+  border-radius: calc(var(--u) * 24);
+  background: #181614;
+}
+
+.floor[data-editing] {
+  border-color: var(--ds-cream);
+}
+
+/* La surface qu'on fait glisser : un fond uni, comme sur un plan d'hôte. */
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  outline-offset: -2px;
+  touch-action: none;
+  user-select: none;
+}
+
+/* Éditeur : un semis de points sert de repère d'alignement ; il suit le plan. */
+.floor[data-editing] .viewport {
+  background-image: radial-gradient(circle, rgb(222 219 211 / 0.16) 1px, transparent 1.6px);
+}
+
+.viewport[data-panning] {
+  cursor: grabbing;
+}
+
+/* Le plan : ses enfants sont placés en unités de plan, la vue le déplace et le met à l'échelle. */
+.plan {
+  --s: 1px;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transform-origin: 0 0;
+}
+
+.plan[data-ready] {
+  opacity: 1;
+}
+
+.plan[data-animating] {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------------ décor */
+
+.item {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  pointer-events: none;
+  outline: none;
+}
+
+.item[data-editable] {
+  cursor: move;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.item[data-editable]:hover,
+.item[data-selected] {
+  outline: calc(var(--s) * 1.5) dashed var(--ds-cream);
+  outline-offset: calc(var(--s) * 3);
+}
+
+/* Salle : un simple trait fin, le fond du plan fait office de sol. */
+.item[data-kind="room"] {
+  border: calc(var(--s) * 1.5) solid #46423d;
+  border-radius: calc(var(--s) * 14);
+}
+
+/* Revêtements au choix : lames ou carreaux tracés très légèrement, à l'échelle du plan. */
+.item[data-kind="room"][data-floor="wood"] {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(var(--s) * 43),
+    rgb(255 255 255 / 0.03) calc(var(--s) * 43) calc(var(--s) * 44)
+  );
+}
+
+.item[data-kind="room"][data-floor="tile"] {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--s) * 59),
+      rgb(255 255 255 / 0.035) calc(var(--s) * 59) calc(var(--s) * 60)
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 calc(var(--s) * 59),
+      rgb(255 255 255 / 0.035) calc(var(--s) * 59) calc(var(--s) * 60)
+    );
+}
+
+/* Mobilier : des formes pleines en gris, comme sur un plan d'hôte. */
+.item[data-kind="wall"] {
+  border-radius: calc(var(--s) * 3);
+  background: #5f5b55;
+}
+
+.item[data-kind="door"] {
+  border-radius: calc(var(--s) * 3);
+  background: #a39f97;
+}
+
+.item[data-kind="bar"] {
+  border-radius: calc(var(--s) * 18);
+  background: #6b6761;
+}
+
+/* Banquette : un carré gris avec son assise plus claire. */
+.item[data-kind="booth"] {
+  border: calc(var(--s) * 9) solid #5f5b55;
+  border-radius: calc(var(--s) * 8);
+  background: #7b7770;
+}
+
+.item[data-kind="plant"] {
+  border: calc(var(--s) * 6) solid #3d4a3f;
+  border-radius: 50%;
+  background: #556b58;
+}
+
+.itemLabel {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--ds-ink);
+  font-family: var(--font-dash), system-ui, sans-serif;
+  font-size: calc(var(--s) * 17);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item[data-kind="label"] .itemLabel {
+  color: var(--ds-text-3);
+  font-size: calc(var(--s) * 15);
+  letter-spacing: 0.16em;
+}
+
+/* Poignée de redimensionnement (éditeur, élément sélectionné). */
+.resizeHandle {
+  position: absolute;
+  right: calc(var(--s) * -9);
+  bottom: calc(var(--s) * -9);
+  z-index: 2;
+  box-sizing: border-box;
+  width: calc(var(--s) * 18);
+  height: calc(var(--s) * 18);
+  border: calc(var(--s) * 2) solid var(--ds-ink);
+  border-radius: 50%;
+  background: var(--ds-cream);
+  cursor: nwse-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* ------------------------------------------------------------------ tables */
+
+/*
+ * Tables dessinées comme sur un plan d'hôte : un pion plein (rond ou rectangle arrondi) dont la
+ * couleur dit le statut, le numéro au centre, les chaises en ergots collés au pion, et les
+ * informations du service écrites dessous.
+ */
+.table {
+  --body: #7f95ad;
+  --ink: #26323f;
+
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.2s;
+}
+
+.table[data-dimmed] {
+  opacity: 0.2;
+}
+
+.table[data-status="free"] {
+  --body: #cfccc6;
+  --ink: #57534d;
+}
+
+.table[data-status="served"] {
+  --body: #3fae8f;
+  --ink: #0d4034;
+}
+
+.table[data-status="urgent"] {
+  --body: #e5494e;
+  --ink: #fff;
+}
+
+.table[data-status="reserved"] {
+  --body: #cfccc6;
+  --ink: #57534d;
+}
+
+.chair {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: calc(var(--s) * 6);
+  background: color-mix(in srgb, var(--body) 80%, #000);
+}
+
+.tableBody {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border-radius: calc(var(--s) * 16);
+  background: var(--body);
+}
+
+.table[data-shape="round"] .tableBody {
+  border-radius: 50%;
+}
+
+.table[data-status="reserved"] .tableBody {
+  box-shadow: 0 0 0 calc(var(--s) * 3.5) #e6b93a;
+}
+
+/* Couleur de repère choisie pour la table : un liseré intérieur, quel que soit son statut. */
+.tableBody[data-marked] {
+  border: calc(var(--s) * 3.5) solid var(--mark);
+}
+
+.table:hover .tableBody,
+.table:focus-visible .tableBody,
+.table[data-selected] .tableBody {
+  outline: calc(var(--s) * 2.5) solid var(--ds-cream);
+  outline-offset: calc(var(--s) * 12);
+}
+
+.table[data-editable] {
+  cursor: move;
+  touch-action: none;
+}
+
+.tableLabel {
+  overflow: hidden;
+  max-width: 88%;
+  font-size: calc(var(--s) * 20);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sous la table : le nom du client, la durée, la dépense… selon l'onglet. */
+.caption {
+  position: absolute;
+  top: calc(100% + var(--s) * 13);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--s) * 6);
+  color: var(--ds-text);
+  font-size: calc(var(--s) * 14);
+  font-weight: 600;
+  line-height: calc(var(--s) * 18);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.caption svg {
+  flex: none;
+  width: calc(var(--s) * 17);
+  height: calc(var(--s) * 17);
+  color: #f08fb0;
+}
+
+/* De très loin, on ne garde que les pions et leurs couleurs. */
+.plan[data-far] .caption,
+.plan[data-far] .crown {
+  display: none;
+}
+
+.captionStrong {
+  color: #ff8f93;
+}
+
+.alert {
+  position: absolute;
+  top: calc(var(--s) * -11);
+  right: calc(var(--s) * -11);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--s) * 27);
+  height: calc(var(--s) * 27);
+  border: calc(var(--s) * 2.5) solid #181614;
+  border-radius: 50%;
+  background: var(--ds-cream);
+  color: #b3282d;
+  font-size: calc(var(--s) * 16);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.crown {
+  position: absolute;
+  top: calc(var(--s) * -34);
+  left: 50%;
+  width: calc(var(--s) * 26);
+  height: calc(var(--s) * 22);
+  margin-left: calc(var(--s) * -13);
+  color: #e6b93a;
+}
+
+/* ------------------------------------------------------------------ plan vide */
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 40);
+  text-align: center;
+  pointer-events: none;
+}
+
+.empty > * {
+  pointer-events: auto;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--u) * 44);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.emptyText {
+  max-width: calc(var(--u) * 520);
+  margin: 0;
+  color: var(--ds-text-2);
+  font-size: calc(var(--u) * 17);
+  line-height: 1.5;
+}
+
+.emptyActions {
+  display: flex;
+  margin-top: calc(var(--u) * 10);
+}
+
+.emptyActions > :first-child {
+  margin-left: 0;
+}
+
+/* ------------------------------------------------------------------ commandes de la carte et légende */
+
+.mapControls {
+  position: absolute;
+  right: calc(var(--u) * 16);
+  bottom: calc(var(--u) * 16);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 10);
+}
+
+.zoomGroup {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-radius-pill);
+}
+
+.mapButton {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--u) * 44);
+  height: calc(var(--u) * 44);
+  padding: 0;
+  border: 0;
+  background: var(--ds-surface-2);
+  color: var(--ds-text);
+  cursor: pointer;
+  outline-offset: -2px;
+}
+
+.mapButton + .mapButton {
+  border-top: 1px solid var(--ds-line);
+}
+
+.mapButton svg {
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 20);
+}
+
+.mapButton:hover {
+  background: #403c38;
+}
+
+.mapButtonSolo {
+  border: 1px solid var(--ds-line-strong);
+  border-radius: 50%;
+}
+
+.mapButtonSolo[aria-pressed="true"] {
+  border-color: var(--ds-cream);
+  background: var(--ds-cream);
+  color: var(--ds-ink);
+}
+
+.legend {
+  position: absolute;
+  bottom: calc(var(--u) * 16);
+  left: calc(var(--u) * 16);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 8) calc(var(--u) * 22);
+  max-width: calc(100% - var(--u) * 110);
+  margin: 0;
+  padding: calc(var(--u) * 11) calc(var(--u) * 18);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-1);
+  color: var(--ds-text-2);
+  font-size: calc(var(--u) * 14);
+  list-style: none;
+  pointer-events: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 9);
+  white-space: nowrap;
+}
+
+.legendDot {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+  border-radius: 50%;
+  background: #7f95ad;
+}
+
+.legendDot[data-status="free"] {
+  background: #cfccc6;
+}
+
+.legendDot[data-status="served"] {
+  background: #3fae8f;
+}
+
+.legendDot[data-status="urgent"] {
+  background: #e5494e;
+}
+
+.legendDot[data-status="reserved"] {
+  border: calc(var(--u) * 2) solid #e6b93a;
+  background: none;
+}
+
+/* ------------------------------------------------------------------ mini-carte */
+
+/* Toute la salle en réduction, à gauche des boutons de zoom : elle garde les proportions de la salle. */
+.minimap {
+  position: absolute;
+  right: calc(var(--u) * 76);
+  bottom: calc(var(--u) * 16);
+  box-sizing: border-box;
+  width: calc(var(--u) * 210);
+  max-height: calc(var(--u) * 170);
+  overflow: hidden;
+  border: 1px solid var(--ds-line-strong);
+  border-radius: calc(var(--u) * 10);
+  background: var(--ds-surface-1);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.minimap[data-tall] {
+  width: auto;
+  height: calc(var(--u) * 170);
+}
+
+.miniDot {
+  position: absolute;
+  min-width: 2px;
+  min-height: 2px;
+  border-radius: 1px;
+  background: #7f95ad;
+}
+
+.miniDot[data-status="free"],
+.miniDot[data-status="reserved"] {
+  background: #8a867f;
+}
+
+.miniDot[data-status="served"] {
+  background: #3fae8f;
+}
+
+.miniDot[data-status="urgent"] {
+  background: #e5494e;
+}
+
+/* Ce qu'on regarde en ce moment. */
+.miniFrame {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid var(--ds-cream);
+  border-radius: 2px;
+  background: rgb(248 247 243 / 0.1);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ menus (rendus hors du cadre) */
+
+.popover {
+  box-sizing: border-box;
+  min-width: var(--trigger-width);
+  padding: calc(var(--u) * 6);
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-surface-2);
+  color: var(--ds-text);
+  font-family: var(--font-dash), system-ui, sans-serif;
+  outline: none;
+}
+
+.menu {
+  outline: none;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  height: calc(var(--u) * 40);
+  padding: 0 calc(var(--u) * 12);
+  border-radius: var(--ds-radius-s);
+  color: var(--ds-text-2);
+  font-size: calc(var(--u) * 16);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+
+.menuItem[data-focused],
+.menuItem[data-hovered] {
+  background: var(--ds-hover);
+  color: var(--ds-text);
+}
+
+.menuItem[data-selected] {
+  color: var(--ds-text);
+  font-weight: 600;
+}
+
+.menuItem[data-selected]::after {
+  content: "";
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--ds-cream);
+}
+
+/* ------------------------------------------------------------------ création automatique du plan */
+
+.createPanel {
+  width: calc(var(--u) * 480);
+  padding: calc(var(--u) * 24);
+}
+
+.createDialog {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 14);
+  outline: none;
+}
+
+.createTitle {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--u) * 26);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.createText,
+.createEmpty,
+.createWarning {
+  margin: 0;
+  color: var(--ds-text-2);
+  font-size: calc(var(--u) * 15);
+  line-height: 1.5;
+}
+
+.createEmpty {
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 14);
+}
+
+.createWarning {
+  color: var(--ds-warn);
+}
+
+.cameraList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ds-line);
+  list-style: none;
+}
+
+.cameraItem {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  height: calc(var(--u) * 48);
+  border-bottom: 1px solid var(--ds-line);
+  font-size: calc(var(--u) * 15);
+}
+
+.cameraItem svg {
+  flex: none;
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 20);
+  color: var(--ds-text-3);
+}
+
+.cameraName {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cameraMeta,
+.cameraState {
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 13.5);
+  white-space: nowrap;
+}
+
+.cameraState[data-online] {
+  color: var(--ds-live);
+}
+
+.createActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: calc(var(--u) * 4);
+}
+
+/* ------------------------------------------------------------------ compte sans restaurant */
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 12);
+  box-sizing: border-box;
+  max-width: calc(var(--u) * 560);
+  margin: calc(var(--u) * 40) calc(var(--u) * 22);
+  padding: calc(var(--u) * 24);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-surface-1);
+  color: var(--ds-text-2);
+  font-family: var(--font-dash), system-ui, sans-serif;
+  font-size: calc(var(--u) * 16);
+}
+
+.notice h2 {
+  margin: 0;
+  color: var(--ds-text);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--u) * 28);
+  font-weight: 400;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: calc(var(--u) * 12);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-canvas);
+  font-size: calc(var(--u) * 14.5);
+}

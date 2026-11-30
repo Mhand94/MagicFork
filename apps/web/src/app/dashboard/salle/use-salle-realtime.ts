@@ -2,67 +2,55 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { toast } from "sonner";
 
+import { NOTICES_SOUND_KEY } from "@/lib/notice-types";
+import { subscribeSalle } from "@/lib/salle-stream";
 import type { SalleRealtimeMessage, SalleSnapshot } from "@/lib/salle-types";
 
-import { formatPeople } from "./format";
 import { useSalleStoreApi } from "./salle-provider";
 import { playChime } from "./sound";
-import { usePreferences } from "./store";
 
-const KINDS = ["status", "event", "camera"] as const;
+/** Le son se règle à un seul endroit pour tout le tableau de bord : le volet de notifications. */
+function soundEnabled() {
+  try {
+    return window.localStorage.getItem(NOTICES_SOUND_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
 
-/** Abonnement Server-Sent Events au plan de salle, avec resynchronisation après reconnexion. */
+/** Abonnement temps réel de l'onglet Caméra (connexion partagée), avec resynchronisation après coupure. */
 export function useSalleRealtime(restaurantId: string) {
   const store = useSalleStoreApi();
   const router = useRouter();
 
   useEffect(() => {
-    const query = `restaurant=${encodeURIComponent(restaurantId)}`;
-    const source = new EventSource(`/api/salle/stream?${query}`);
-    let connectedOnce = false;
-
     const resync = async () => {
-      const response = await fetch(`/api/salle/snapshot?${query}`, { cache: "no-store" });
+      const response = await fetch(`/api/salle/snapshot?restaurant=${encodeURIComponent(restaurantId)}`, {
+        cache: "no-store",
+      });
       if (response.ok) store.getState().replaceSnapshot((await response.json()) as SalleSnapshot);
     };
 
+    // Une table qui se remplit s'entend ; elle se voit dans l'image et dans les dernières détections.
     const notifyOccupied = (message: Extract<SalleRealtimeMessage, { kind: "status" }>) => {
-      const { tableId, status, previousStatus, people } = message.data;
+      const { status, previousStatus } = message.data;
       if (status !== "occupied" || previousStatus === "occupied") return;
-      const label = store.getState().tables.find((table) => table.id === tableId)?.label ?? "?";
-      toast.info(`Table ${label} occupée · ${formatPeople(people)}`);
-      if (usePreferences.getState().soundEnabled) playChime();
+      if (soundEnabled()) playChime();
     };
 
-    source.addEventListener("ready", () => {
-      store.getState().setConnection("live");
-      // Après une coupure, des changements ont pu être manqués : on recharge l'état complet.
-      if (connectedOnce) void resync();
-      connectedOnce = true;
-    });
-
-    for (const kind of KINDS) {
-      source.addEventListener(kind, (event) => {
-        const message = {
-          kind,
-          data: JSON.parse((event as MessageEvent<string>).data),
-        } as SalleRealtimeMessage;
+    return subscribeSalle(restaurantId, {
+      onReady: (reconnected) => {
+        store.getState().setConnection("live");
+        // Après une coupure, des changements ont pu être manqués : on recharge l'état complet.
+        if (reconnected) void resync();
+      },
+      onMessage: (message) => {
         if (message.kind === "status") notifyOccupied(message);
         store.getState().applyMessage(message);
-      });
-    }
-
-    source.addEventListener("unauthorized", () => {
-      source.close();
-      router.replace("/login");
+      },
+      onError: () => store.getState().setConnection("reconnecting"),
+      onUnauthorized: () => router.replace("/login"),
     });
-
-    source.onerror = () => {
-      store.getState().setConnection("reconnecting");
-    };
-
-    return () => source.close();
   }, [restaurantId, store, router]);
 }

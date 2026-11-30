@@ -9,7 +9,7 @@ import pytest
 import supervision as sv
 from pydantic import ValidationError
 
-from vision.tables import TableMonitor, TableState, TableTracker, ZonesConfig, scale_polygon
+from vision.tables import TableMonitor, TableState, TableTracker, ZonesConfig, scale_polygon, zones_layout
 
 OCCUPY_AFTER = 10.0
 FREE_AFTER = 30.0
@@ -125,6 +125,18 @@ def test_changement_du_nombre_de_personnes() -> None:
     assert [(c.type, c.people) for c in changes] == [("people_changed", 4)]
 
 
+def test_oscillation_du_comptage_ignoree() -> None:
+    """Une personne à moitié cachée fait osciller le comptage 1 ↔ 2 : aucun événement ne doit partir."""
+    tracker = make_tracker()
+    feed(tracker, 1, 0.0, 11.0)
+    changes = []
+    for block in range(10):  # alternance 1 / 2 personnes toutes les 3 secondes
+        count = 2 if block % 2 else 1
+        changes += feed(tracker, count, 11.0 + block * 3, 14.0 + block * 3)
+    assert [c for c in changes if c.type == "people_changed"] == []
+    assert tracker.people == 1
+
+
 def test_redimensionnement_des_polygones() -> None:
     polygon = [(100, 200), (380, 200), (380, 420), (100, 420)]
     assert scale_polygon(polygon, (1280, 720), (640, 360)) == [(50, 100), (190, 100), (190, 210), (50, 210)]
@@ -187,3 +199,17 @@ def test_moniteur_compte_par_zone_et_redimensionne() -> None:
     assert [(e.table, e.type, e.people) for e in events] == [("T1", "table_occupied", 1)]
     assert events[0].occurred_at.tzinfo is UTC
     assert events[0].occupied_since == datetime.fromtimestamp(1_800_000_000.0, tz=UTC)
+
+
+def test_zones_layout_sends_coordinates_only() -> None:
+    zones = ZonesConfig.model_validate(
+        {
+            "resolution": [640, 360],
+            "tables": [{"label": "T1", "polygon": [[0, 0], [100, 0], [100, 80]]}],
+        }
+    )
+
+    assert zones_layout(zones) == {
+        "resolution": [640, 360],
+        "tables": [{"label": "T1", "polygon": [[0, 0], [100, 0], [100, 80]]}],
+    }

@@ -1,81 +1,72 @@
-import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageLoading } from "@/components/dashboard/page-loading";
 import { getSalleSnapshot, getUserRestaurant } from "@/lib/salle";
 import { requireUser } from "@/lib/session";
 
-import { SalleLive } from "./salle-live";
+import styles from "./camera.module.css";
+import { CameraConsole } from "./camera-console";
 
-export const metadata: Metadata = { title: "Salle" };
+export const metadata: Metadata = { title: "Caméra" };
 
-async function SalleContent() {
+function Head() {
+  return (
+    <header className={styles.hero}>
+      <div className={styles.heroText}>
+        <h1 className={styles.title}>Caméra</h1>
+      </div>
+    </header>
+  );
+}
+
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+/**
+ * Ce que voient les caméras : chargement initial côté serveur, puis mises à jour en temps réel.
+ * `?table=…` ouvre la caméra qui filme cette table et la repère dans l'image (lien depuis le plan) ;
+ * `?camera=…` ouvre une caméra précise.
+ */
+async function Cameras({ searchParams }: { searchParams: PageProps<"/dashboard/salle">["searchParams"] }) {
   const user = await requireUser();
   const restaurant = await getUserRestaurant(user.id);
-
   if (!restaurant) {
     return (
-      <Card className="mx-auto max-w-lg">
-        <CardHeader>
-          <CardTitle>Aucun restaurant rattaché</CardTitle>
-          <CardDescription>
-            Votre compte n&apos;est membre d&apos;aucun restaurant. En développement, rattachez-le au
-            restaurant de démonstration :
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <pre className="overflow-x-auto rounded-lg bg-muted p-3 font-mono text-xs">
-            pnpm db:seed{"\n"}pnpm db:attach-user {user.email}
-          </pre>
-        </CardContent>
-      </Card>
+      <>
+        <Head />
+        <p className={styles.muted}>Aucun restaurant rattaché à votre compte.</p>
+      </>
     );
   }
 
-  // Chargement initial côté serveur, puis mises à jour en temps réel côté client.
-  const snapshot = await getSalleSnapshot(restaurant.id);
+  const [snapshot, query] = await Promise.all([getSalleSnapshot(restaurant.id), searchParams]);
+  const wantedTable = snapshot.tables.find((table) => table.id === first(query.table)) ?? null;
+  const wantedCameraId = first(query.camera) ?? wantedTable?.cameraId ?? null;
+  const wantedCamera = snapshot.cameras.find((camera) => camera.id === wantedCameraId) ?? null;
 
   return (
-    <>
-      <h1 className="text-2xl font-semibold tracking-tight">Salle · {restaurant.name}</h1>
-      <SalleLive restaurantId={restaurant.id} initial={snapshot} />
-    </>
+    <CameraConsole
+      restaurantId={restaurant.id}
+      initial={snapshot}
+      initialCameraId={wantedCamera?.id ?? null}
+      initialTableId={wantedCamera && wantedTable?.cameraId === wantedCamera.id ? wantedTable.id : null}
+    />
   );
 }
 
-function SalleSkeleton() {
+export default function CameraPage({ searchParams }: PageProps<"/dashboard/salle">) {
   return (
-    <div className="flex flex-col gap-6" aria-label="Chargement du plan de salle…">
-      <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-10 w-72" />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 6 }, (_, index) => (
-            <Skeleton key={index} className="h-32 rounded-xl" />
-          ))}
-        </div>
-        <Skeleton className="h-80 rounded-xl" />
-      </div>
+    <div className={styles.page}>
+      <Suspense
+        fallback={
+          <>
+            <Head />
+            <PageLoading />
+          </>
+        }
+      >
+        <Cameras searchParams={searchParams} />
+      </Suspense>
     </div>
-  );
-}
-
-export default function SallePage() {
-  return (
-    <main className="flex flex-1 flex-col bg-muted">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8">
-        <Link href="/dashboard" className={buttonVariants({ variant: "ghost", className: "w-fit" })}>
-          <ArrowLeftIcon aria-hidden />
-          Tableau de bord
-        </Link>
-        <Suspense fallback={<SalleSkeleton />}>
-          <SalleContent />
-        </Suspense>
-      </div>
-    </main>
   );
 }

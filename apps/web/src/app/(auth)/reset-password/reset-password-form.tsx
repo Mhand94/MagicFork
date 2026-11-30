@@ -1,14 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Form } from "@react-spectrum/s2";
+import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { useForm } from "react-hook-form";
 
 import { FormMessage } from "@/components/auth/form-message";
 import { TextField } from "@/components/auth/text-field";
-import { Button } from "@/components/ui/button";
-import { FieldGroup } from "@/components/ui/field";
 import { PASSWORD_MIN_LENGTH, resetPasswordSchema } from "@/lib/validations/auth";
 
 import { resetPasswordAction } from "../actions";
@@ -35,9 +35,13 @@ export function ResetPasswordForm({ token }: { token: string }) {
   const rootError = form.formState.errors.root?.message;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
-      {rootError ? <FormMessage variant="error">{rootError}</FormMessage> : null}
-      <FieldGroup>
+    <div className={style({ display: "flex", flexDirection: "column", gap: 24 })}>
+      {rootError ? (
+        <FormMessage variant="error" title="Modification impossible">
+          {rootError}
+        </FormMessage>
+      ) : null}
+      <Form onSubmit={onSubmit} validationBehavior="aria">
         <TextField
           control={form.control}
           name="password"
@@ -53,10 +57,16 @@ export function ResetPasswordForm({ token }: { token: string }) {
           type="password"
           autoComplete="new-password"
         />
-      </FieldGroup>
-      <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-        {isPending ? "Enregistrement…" : "Enregistrer le mot de passe"}
-      </Button>
-    </form>
+        <Button
+          type="submit"
+          variant="primary"
+          size="L"
+          isPending={isPending}
+          styles={style({ marginTop: 8 })}
+        >
+          Enregistrer le mot de passe
+        </Button>
+      </Form>
+    </div>
   );
 }

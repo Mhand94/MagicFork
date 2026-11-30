@@ -24,6 +24,8 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        # Une variable laissée vide dans .env (ex. VISION_PREVIEW_PORT=) garde sa valeur par défaut.
+        env_ignore_empty=True,
     )
 
     # Flux vidéo : index de webcam (« 0 »), fichier vidéo, URL RTSP ou HTTP.
@@ -49,6 +51,8 @@ class Settings(BaseSettings):
     queue_max: int = Field(default=1000, ge=10)
 
     show: bool = False
+    # Aperçu MJPEG local (127.0.0.1 uniquement) affiché par le tableau de bord ; désactivé par défaut.
+    preview_port: int | None = Field(default=None, ge=1024, le=65535)
     dry_run: bool = False
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
@@ -101,13 +105,30 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--api-url", dest="api_url", help="URL du tableau de bord")
     parser.add_argument("--show", action="store_true", help="affiche l'aperçu vidéo (désactivé par défaut)")
     parser.add_argument(
+        "--preview-port",
+        dest="preview_port",
+        type=int,
+        help="diffuse l'aperçu annoté sur http://127.0.0.1:<port>/stream pour le tableau de bord",
+    )
+    parser.add_argument(
         "--dry-run", dest="dry_run", action="store_true", help="n'envoie rien, affiche seulement"
     )
     parser.add_argument("--log-level", dest="log_level", choices=["DEBUG", "INFO", "WARNING", "ERROR"])
+    parser.add_argument(
+        "--env-file",
+        dest="env_file",
+        type=Path,
+        help="fichier de configuration à lire à la place de .env (une caméra par fichier)",
+    )
     return parser
 
 
 def load_settings(argv: Sequence[str] | None = None) -> Settings:
-    """Construit les paramètres validés à partir du .env et des arguments CLI."""
+    """Construit les paramètres validés à partir du .env (ou --env-file) et des arguments CLI."""
     overrides = vars(build_parser().parse_args(argv))
+    env_file = overrides.pop("env_file", None)
+    if env_file is not None:
+        if not Path(env_file).is_file():
+            raise FileNotFoundError(env_file)
+        return Settings(_env_file=env_file, **overrides)  # type: ignore[call-arg]
     return Settings(**overrides)

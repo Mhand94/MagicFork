@@ -1,0 +1,16 @@
+/* La marque sur les écrans de connexion : la fourchette et le nom, en crème, comme dans le tableau de bord. */
+
+.logo {
+  width: 26px;
+  height: 36px;
+  color: var(--ds-cream);
+}
+
+.wordmark {
+  color: var(--ds-cream);
+  font-family: var(--font-dash), system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}

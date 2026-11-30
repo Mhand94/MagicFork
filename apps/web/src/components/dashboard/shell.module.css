@@ -1,0 +1,409 @@
+/*
+ * Cadre du tableau de bord (barre latérale + barre du haut).
+ * Habillage selon le design system (jetons --ds-* de globals.css) : fond chaud presque noir, texte
+ * blanc cassé, aplats sans dégradé ni ombre, contrôles en pilule, panneaux à coins de 4 px.
+ * Toutes les dimensions sont en « pixels de maquette » : var(--u) vaut 1 px sur un écran de
+ * 1672 × 941 et garde les proportions sur les autres écrans.
+ */
+
+.shell {
+  height: 100dvh;
+  overflow: auto;
+  background: var(--ds-canvas);
+  color: var(--ds-text);
+  font-family: var(--font-dash), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 112) minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: calc(var(--u) * 1671);
+  height: 100%;
+  min-height: calc(var(--u) * 940);
+}
+
+/* ------------------------------------------------------------------ barre latérale */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 0;
+  background: var(--ds-surface-0);
+  border-right: 1px solid var(--ds-line);
+}
+
+.brand {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 7);
+  box-sizing: border-box;
+  height: calc(var(--u) * 82);
+  border-bottom: 1px solid var(--ds-line);
+  color: var(--ds-cream);
+  text-decoration: none;
+  outline: none;
+}
+
+.brand svg {
+  flex: none;
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 25);
+}
+
+.wordmark {
+  font-size: calc(var(--u) * 10);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: calc(var(--u) * 14) calc(var(--u) * 8);
+  scrollbar-width: none;
+}
+
+.navList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(var(--u) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Les réglages restent en bas, à l'écart du service. */
+.navLast {
+  margin-top: auto;
+  padding-top: calc(var(--u) * 10);
+}
+
+/* Une entrée : l'icône au centre dans sa pilule, le nom dessous. Toute la case se touche. */
+.navItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 8) calc(var(--u) * 2);
+  border-radius: var(--ds-radius-s);
+  color: var(--ds-text-2);
+  text-align: center;
+  text-decoration: none;
+  outline: none;
+}
+
+.navIcon {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 64);
+  height: calc(var(--u) * 40);
+  border-radius: var(--ds-radius-pill);
+}
+
+.navIcon svg {
+  width: calc(var(--u) * 25);
+  height: calc(var(--u) * 25);
+}
+
+.navLabel {
+  font-size: calc(var(--u) * 12.5);
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.navItem:hover .navIcon {
+  background: var(--ds-hover);
+}
+
+.navItem:hover {
+  color: var(--ds-text);
+}
+
+.navItem:focus-visible,
+.brand:focus-visible,
+.account:focus-visible,
+.bell:focus-visible,
+.statusPill:focus-visible {
+  outline: 2px solid var(--ds-cream);
+  outline-offset: 2px;
+}
+
+/* Page courante : aplat crème derrière l'icône, nom en blanc et en gras. */
+.navItemActive,
+.navItemActive:hover {
+  color: var(--ds-text);
+}
+
+.navItemActive .navIcon,
+.navItemActive:hover .navIcon {
+  background: var(--ds-cream);
+  color: var(--ds-ink);
+}
+
+.navItemActive .navLabel {
+  font-weight: 600;
+}
+
+.sidebarFoot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: calc(var(--u) * 14) 0;
+  border-top: 1px solid var(--ds-line);
+}
+
+.account {
+  display: grid;
+  place-items: center;
+  padding: calc(var(--u) * 4);
+  border: 0;
+  border-radius: var(--ds-radius-s);
+  background: none;
+  color: var(--ds-text);
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.account:hover,
+.account[data-pressed] {
+  background: var(--ds-hover);
+}
+
+.monogram {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(var(--u) * 44);
+  height: calc(var(--u) * 44);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-surface-2);
+  color: var(--ds-cream);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--u) * 23);
+}
+
+/* En tête du menu du compte : le restaurant et l'adresse. */
+.accountText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+  max-width: calc(var(--u) * 280);
+  margin-bottom: calc(var(--u) * 6);
+  padding: calc(var(--u) * 8) calc(var(--u) * 12) calc(var(--u) * 10);
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.accountName,
+.accountEmail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountName {
+  font-size: calc(var(--u) * 15);
+  font-weight: 600;
+}
+
+.accountEmail {
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 13);
+}
+
+/* ------------------------------------------------------------------ barre du haut */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.topbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: calc(var(--u) * 82);
+  padding: 0 calc(var(--u) * 22);
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.service {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  box-sizing: border-box;
+  height: calc(var(--u) * 46);
+  padding: 0 calc(var(--u) * 20) 0 calc(var(--u) * 17);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-2);
+  color: var(--ds-text);
+  font-size: calc(var(--u) * 16);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.serviceIdle {
+  color: var(--ds-text-2);
+  font-weight: 400;
+}
+
+.serviceDot {
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+  border-radius: 50%;
+  background: var(--ds-live);
+}
+
+.serviceIdle .serviceDot {
+  background: var(--ds-stone);
+}
+
+.serviceSep {
+  margin: 0 calc(var(--u) * 6);
+  color: var(--ds-text-3);
+}
+
+.serviceTime {
+  color: var(--ds-text-2);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.spacer {
+  flex: 1;
+  min-width: calc(var(--u) * 16);
+}
+
+.statusPill {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  box-sizing: border-box;
+  height: calc(var(--u) * 46);
+  padding: 0 calc(var(--u) * 20);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-1);
+  color: var(--ds-text-2);
+  font-size: calc(var(--u) * 15.5);
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+  outline: none;
+}
+
+.statusPill + .statusPill {
+  margin-left: calc(var(--u) * 12);
+}
+
+a.statusPill:hover {
+  border-color: var(--ds-line-strong);
+  color: var(--ds-text);
+}
+
+.statusPill svg {
+  flex: none;
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 22);
+  color: var(--ds-live);
+}
+
+.statusPill[data-state="offline"] svg {
+  color: var(--ds-warn);
+}
+
+.statusPill[data-state="none"] svg {
+  color: var(--ds-stone);
+}
+
+.bell {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 46);
+  margin-left: calc(var(--u) * 12);
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: 50%;
+  background: var(--ds-surface-1);
+  color: var(--ds-text);
+  cursor: pointer;
+  outline: none;
+}
+
+.bell:hover {
+  border-color: var(--ds-line-strong);
+  background: var(--ds-surface-2);
+}
+
+.bell svg {
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 22);
+}
+
+.content {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------ menu du compte (rendu hors du cadre) */
+
+.popover {
+  box-sizing: border-box;
+  min-width: calc(var(--u) * 220);
+  padding: calc(var(--u) * 6);
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-surface-2);
+  color: var(--ds-text);
+  font-family: var(--font-dash), system-ui, sans-serif;
+  outline: none;
+}
+
+.menu {
+  outline: none;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+  height: calc(var(--u) * 40);
+  padding: 0 calc(var(--u) * 12);
+  border-radius: var(--ds-radius-s);
+  font-size: calc(var(--u) * 16);
+  cursor: pointer;
+  outline: none;
+}
+
+.menuItem svg {
+  width: calc(var(--u) * 19);
+  height: calc(var(--u) * 19);
+}
+
+.menuItem[data-focused],
+.menuItem[data-hovered] {
+  background: var(--ds-hover);
+}

@@ -19,7 +19,7 @@ from pydantic import ValidationError
 from vision.camera import FrameSource, describe_source
 from vision.config import Settings, load_settings
 from vision.publisher import Publisher, describe
-from vision.tables import TableMonitor, load_zones
+from vision.tables import TableMonitor, load_zones, zones_layout
 
 log = logging.getLogger("vision")
 
@@ -99,6 +99,7 @@ def run(settings: Settings) -> int:
             camera_key=camera_key,
             camera_id=camera_id,
             interval=settings.heartbeat_interval,
+            layout=zones_layout(zones),
         )
         try:
             info = heartbeat.beat()
@@ -139,6 +140,12 @@ def run(settings: Settings) -> int:
         dry_run=settings.dry_run,
     ).start()
 
+    preview = None
+    if settings.preview_port:
+        from vision.preview import PreviewServer
+
+        preview = PreviewServer(camera, settings.preview_port).start()
+
     if not camera.wait_for_first_frame(timeout=30):
         log.warning("Toujours aucune image de %s : attente du flux…", camera.description)
 
@@ -146,6 +153,7 @@ def run(settings: Settings) -> int:
     monitor: TableMonitor | None = None
     last_frame_id = -1
     stats = FpsCounter()
+    analysis_fps = 0.0
     log.info("Analyse démarrée : %.0f analyses/s (Ctrl+C pour arrêter)", settings.fps)
 
     try:
@@ -185,15 +193,21 @@ def run(settings: Settings) -> int:
             publisher.publish(events)
             stats.report_if_due(publisher.pending)
 
+            elapsed = time.monotonic() - loop_started
+            instant_fps = 1.0 / max(elapsed, period)
+            # Moyenne glissante (la première mesure sert de point de départ).
+            analysis_fps = instant_fps if analysis_fps == 0 else 0.8 * analysis_fps + 0.2 * instant_fps
+            if preview:
+                preview.update(detections, monitor, analysis_fps)
+
             if settings.show:
                 import cv2
 
                 from vision.overlay import draw_overlay
 
-                elapsed = time.monotonic() - loop_started
                 cv2.imshow(
                     "Vision des tables (Echap pour quitter)",
-                    draw_overlay(frame, detections, monitor, 1.0 / max(elapsed, period)),
+                    draw_overlay(frame, detections, monitor, analysis_fps),
                 )
                 if cv2.waitKey(1) & 0xFF in {27, ord("q")}:
                     break
@@ -202,6 +216,8 @@ def run(settings: Settings) -> int:
     except KeyboardInterrupt:
         log.info("Arrêt demandé")
     finally:
+        if preview:
+            preview.stop()
         camera.stop()
         if heartbeat:
             heartbeat.stop()
@@ -219,6 +235,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         settings = load_settings(argv)
     except ValidationError as error:
         print_settings_error(error)
+        return 2
+    except FileNotFoundError as error:
+        print(f"❌ Fichier de configuration introuvable : {error}", file=sys.stderr)
         return 2
     setup_logging(settings.log_level)
     log.info(

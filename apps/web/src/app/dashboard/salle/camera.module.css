@@ -1,0 +1,942 @@
+/*
+ * Onglet « Caméra » : ce que voit chaque caméra, l'état des tables qu'elle suit, ses dernières
+ * détections. Habillage selon le design system (jetons --ds-* de globals.css) : panneaux à coins de
+ * 4 px, contrôles en pilule, titres en serif, ni dégradé ni ombre ; l'état actif est un aplat crème
+ * et la couleur est réservée aux statuts. Dimensions en pixels de maquette (--u).
+ */
+
+.page {
+  /* Même teinte que les tables occupées du plan de salle (live-floor.module.css). */
+  --occupied: #7f95ad;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: calc(var(--u) * 28) calc(var(--u) * 32) calc(var(--u) * 28);
+  color: var(--ds-text);
+  font-family: var(--font-dash), system-ui, sans-serif;
+  font-size: calc(var(--u) * 15.5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ds-stone) transparent;
+}
+
+.muted {
+  margin: 0;
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 14.5);
+  line-height: 1.5;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ en-tête */
+
+.hero {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(var(--u) * 14) calc(var(--u) * 24);
+  margin-bottom: calc(var(--u) * 20);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 8);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--u) * 44);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.heroState {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+}
+
+/* Les chiffres de la couverture : combien de tables les caméras suivent, et ce qu'elles y voient. */
+.figures {
+  display: flex;
+  margin: 0 0 0 auto;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: calc(var(--u) * 2);
+  padding: 0 calc(var(--u) * 26);
+  border-left: 1px solid var(--ds-line);
+}
+
+.figure:first-child {
+  border-left: 0;
+}
+
+.figure:last-child {
+  padding-right: 0;
+}
+
+.figure dt {
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 13.5);
+  line-height: 1.3;
+}
+
+.figure dd {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--u) * 32);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.figure small {
+  color: var(--ds-text-3);
+  font-family: var(--font-dash), system-ui, sans-serif;
+  font-size: calc(var(--u) * 14.5);
+}
+
+/* ------------------------------------------------------------------ pastilles, boutons */
+
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 7);
+  padding: calc(var(--u) * 5) calc(var(--u) * 12);
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-radius-pill);
+  color: var(--ds-text-2);
+  font-size: calc(var(--u) * 13);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.chip::before {
+  content: "";
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.chip[data-tone="live"] {
+  border-color: var(--ds-live);
+  color: var(--ds-live);
+  font-weight: 600;
+}
+
+.chip[data-tone="live"]::before {
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+.chip[data-tone="warn"] {
+  border-color: var(--ds-warn);
+  color: var(--ds-warn);
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: calc(var(--u) * 38);
+  padding: 0 calc(var(--u) * 16);
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-radius-pill);
+  background: none;
+  color: var(--ds-text);
+  font: inherit;
+  font-size: calc(var(--u) * 14.5);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--ds-hover);
+}
+
+.button:focus-visible,
+.tab:focus-visible,
+.segment button:focus-visible,
+.screenButton:focus-visible,
+.tileOpen:focus-visible,
+.tableMain:focus-visible,
+.rowAction:focus-visible,
+.inlineLink:focus-visible {
+  outline: 2px solid var(--ds-cream);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ grille et panneaux */
+
+.grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) calc(var(--u) * 400);
+  gap: calc(var(--u) * 18);
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-surface-1);
+}
+
+.panelHead {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 8) calc(var(--u) * 16);
+  min-height: calc(var(--u) * 38);
+  padding: calc(var(--u) * 12) calc(var(--u) * 18);
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: calc(var(--u) * 19);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.meta {
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 13.5);
+  font-variant-numeric: tabular-nums;
+}
+
+.emptyLine {
+  margin: 0;
+  padding: calc(var(--u) * 22) calc(var(--u) * 18);
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 14.5);
+  line-height: 1.5;
+}
+
+.inlineLink {
+  border-radius: var(--ds-radius-s);
+  color: var(--ds-text);
+  text-decoration: underline;
+  text-decoration-color: var(--ds-line-strong);
+  text-underline-offset: calc(var(--u) * 4);
+  white-space: nowrap;
+}
+
+.inlineLink:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ------------------------------------------------------------------ choix de la caméra, de l'affichage */
+
+.tabs,
+.segment {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 4);
+  border: 1px solid var(--ds-line);
+  border-radius: calc(var(--u) * 24);
+}
+
+.tab,
+.segment button {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  padding: calc(var(--u) * 7) calc(var(--u) * 14);
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: none;
+  color: var(--ds-text-2);
+  font: inherit;
+  font-size: calc(var(--u) * 14.5);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover,
+.segment button:hover {
+  background: var(--ds-hover);
+}
+
+.tab[aria-pressed="true"],
+.segment button[aria-pressed="true"] {
+  background: var(--ds-cream);
+  color: var(--ds-ink);
+  font-weight: 600;
+}
+
+.tabDot {
+  flex: none;
+  width: calc(var(--u) * 8);
+  height: calc(var(--u) * 8);
+  border-radius: 50%;
+  background: var(--ds-stone);
+}
+
+.tab[data-tone="live"] .tabDot {
+  background: var(--ds-live);
+}
+
+.tab[data-tone="warn"] .tabDot {
+  background: var(--ds-warn);
+}
+
+/* Sur l'aplat crème, le vert et l'ambre ne se lisent plus : le point passe à l'encre. */
+.tab[aria-pressed="true"] .tabDot {
+  background: var(--ds-ink);
+}
+
+.tabState {
+  font-size: calc(var(--u) * 13);
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.stageTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+}
+
+/* ------------------------------------------------------------------ l'écran */
+
+.stageBody {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: var(--ds-surface-0);
+}
+
+.stageBody:fullscreen {
+  width: 100vw;
+  height: 100vh;
+}
+
+.screen {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ds-surface-0);
+}
+
+/* L'image et le schéma remplissent le même cadre et se cadrent pareil : les zones tombent juste. */
+.stream,
+.zones {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stream {
+  object-fit: contain;
+  visibility: hidden;
+}
+
+.stream[data-visible] {
+  visibility: visible;
+}
+
+.zones {
+  pointer-events: none;
+}
+
+.zone {
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.zones[data-compact] .zone {
+  pointer-events: none;
+}
+
+.zone polygon {
+  fill: transparent;
+  stroke: var(--ds-stone);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.zone[data-status="occupied"] polygon {
+  fill: color-mix(in srgb, var(--occupied) 30%, transparent);
+  stroke: var(--occupied);
+  stroke-dasharray: none;
+}
+
+.zone[data-active] polygon {
+  stroke: var(--ds-cream);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+
+/* Le nom apparaît et disparaît au survol : il ne doit jamais intercepter le clic destiné à la zone. */
+.zone text {
+  pointer-events: none;
+}
+
+.zoneName {
+  fill: var(--ds-text);
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.zoneDetail {
+  fill: var(--ds-text-2);
+  text-anchor: middle;
+}
+
+/* Par-dessus l'image : rien, sauf la table repérée (contour crème, nom cerné d'encre pour rester lisible). */
+.zone[data-overlay] polygon {
+  fill: transparent;
+  stroke: transparent;
+}
+
+.zone[data-overlay][data-active] polygon {
+  stroke: var(--ds-cream);
+}
+
+.zone[data-overlay] text {
+  paint-order: stroke;
+  stroke: var(--ds-ink);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+/* Une table qui vient de changer d'état : son contour s'allume un instant. */
+.zone[data-fresh] polygon {
+  animation: zone-flash 1.6s ease-out;
+}
+
+@keyframes zone-flash {
+  0% {
+    stroke: var(--ds-cream);
+    stroke-width: 6;
+  }
+}
+
+.screenBadge,
+.screenNote,
+.screenButton {
+  position: absolute;
+  border: 1px solid var(--ds-line-strong);
+  background: var(--ds-canvas);
+  color: var(--ds-text-2);
+  font-size: calc(var(--u) * 13);
+  line-height: 1.35;
+}
+
+.screenBadge {
+  top: calc(var(--u) * 14);
+  left: calc(var(--u) * 14);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 7);
+  padding: calc(var(--u) * 5) calc(var(--u) * 12);
+  border-radius: var(--ds-radius-pill);
+}
+
+.screenBadge[data-tone="live"] {
+  border-color: var(--ds-live);
+  color: var(--ds-live);
+  font-weight: 600;
+}
+
+.screenBadge[data-tone="live"]::before {
+  content: "";
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  border-radius: 50%;
+  background: currentColor;
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+.screenNote {
+  bottom: calc(var(--u) * 14);
+  left: calc(var(--u) * 14);
+  max-width: min(calc(100% - var(--u) * 28), 62ch);
+  margin: 0;
+  padding: calc(var(--u) * 9) calc(var(--u) * 14);
+  border-color: var(--ds-warn);
+  border-radius: var(--ds-radius-s);
+  color: var(--ds-text);
+  font-size: calc(var(--u) * 14);
+}
+
+.screenButton {
+  top: calc(var(--u) * 12);
+  right: calc(var(--u) * 12);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  height: calc(var(--u) * 36);
+  padding: 0 calc(var(--u) * 14);
+  border-radius: var(--ds-radius-pill);
+  color: var(--ds-text);
+  font: inherit;
+  font-size: calc(var(--u) * 13.5);
+  cursor: pointer;
+}
+
+.screenButton:hover {
+  background: var(--ds-surface-2);
+}
+
+.screenButton svg {
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+}
+
+/* Écran sans image ni schéma. */
+.screenEmpty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 10);
+  padding: calc(var(--u) * 24);
+  text-align: center;
+}
+
+.screenEmpty .muted {
+  max-width: 46ch;
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 58);
+  height: calc(var(--u) * 58);
+  border: 1px solid var(--ds-line-strong);
+  border-radius: 50%;
+  color: var(--ds-text-2);
+}
+
+.emptyIcon svg {
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 24);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--u) * 24);
+  font-weight: 400;
+}
+
+.stageFoot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  margin: 0;
+  padding: calc(var(--u) * 10) calc(var(--u) * 18);
+  border-top: 1px solid var(--ds-line);
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 13.5);
+}
+
+.stageFoot svg {
+  flex: none;
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+}
+
+/* ------------------------------------------------------------------ toutes les caméras */
+
+.mosaic {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--u) * 320), 1fr));
+  align-content: center;
+  gap: calc(var(--u) * 14);
+  margin: 0;
+  overflow-y: auto;
+  padding: calc(var(--u) * 14);
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ds-stone) transparent;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-s);
+  background: var(--ds-surface-1);
+}
+
+.tile:hover {
+  border-color: var(--ds-line-strong);
+}
+
+.tile .screen {
+  flex: none;
+  aspect-ratio: 16 / 9;
+}
+
+.tile .screenEmpty .muted,
+.tile .emptyTitle {
+  font-family: inherit;
+  font-size: calc(var(--u) * 14);
+}
+
+.tileCaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 8) calc(var(--u) * 12);
+  padding: calc(var(--u) * 11) calc(var(--u) * 14);
+  border-top: 1px solid var(--ds-line);
+}
+
+.tileOpen {
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-s);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Toute la vignette ouvre la caméra en grand. */
+.tileOpen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* ------------------------------------------------------------------ tables suivies */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 18);
+  min-width: 0;
+  min-height: 0;
+}
+
+.tablesPanel {
+  flex: none;
+  max-height: 58%;
+}
+
+.tableGroups {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ds-stone) transparent;
+}
+
+.groupTitle {
+  margin: 0;
+  padding: calc(var(--u) * 12) calc(var(--u) * 18) calc(var(--u) * 4);
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 13.5);
+  font-weight: 400;
+}
+
+.tableList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tableRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  padding-right: calc(var(--u) * 14);
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.tableRow:last-child {
+  border-bottom: 0;
+}
+
+.tableRow:hover,
+.tableRow[data-active] {
+  background: var(--ds-hover);
+}
+
+/* Repère crème de la table repérée dans l'image. */
+.tableRow[data-pinned]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--u) * 3);
+  background: var(--ds-cream);
+}
+
+.tableMain {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--u) * 3) calc(var(--u) * 12);
+  min-width: 0;
+  padding: calc(var(--u) * 11) calc(var(--u) * 4) calc(var(--u) * 11) calc(var(--u) * 18);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline-offset: -2px;
+}
+
+.tableName {
+  grid-row: span 2;
+  min-width: calc(var(--u) * 46);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: calc(var(--u) * 26);
+  line-height: 1.1;
+}
+
+.tableState {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  font-weight: 600;
+}
+
+.tableState::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+  border: 1.5px solid var(--ds-stone);
+  border-radius: 50%;
+}
+
+.tableRow[data-status="occupied"] .tableState::before {
+  border-color: var(--occupied);
+  background: var(--occupied);
+}
+
+.tableRow[data-status="free"] .tableState {
+  color: var(--ds-text-2);
+  font-weight: 400;
+}
+
+.tableDetail {
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 13.5);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Caméra hors ligne : l'état affiché date de son dernier signal. */
+.tableRow[data-stale] .tableState,
+.tableRow[data-stale] .tableName {
+  color: var(--ds-text-3);
+}
+
+.rowAction {
+  flex: none;
+  padding: calc(var(--u) * 6) calc(var(--u) * 12);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-pill);
+  color: var(--ds-text-2);
+  font-size: calc(var(--u) * 13);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rowAction:hover {
+  border-color: var(--ds-line-strong);
+  background: var(--ds-hover);
+  color: var(--ds-text);
+}
+
+.panelFoot {
+  flex: none;
+  margin: 0;
+  padding: calc(var(--u) * 12) calc(var(--u) * 18);
+  border-top: 1px solid var(--ds-line);
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 13.5);
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------ dernières détections */
+
+.journal {
+  flex: 1;
+}
+
+.events {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  padding: calc(var(--u) * 6) 0;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ds-stone) transparent;
+}
+
+.event {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 10) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  padding: calc(var(--u) * 8) calc(var(--u) * 18);
+  font-size: calc(var(--u) * 14.5);
+  line-height: 1.4;
+}
+
+.event::before {
+  content: "";
+  box-sizing: border-box;
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+  border: 1.5px solid var(--ds-stone);
+  border-radius: 50%;
+}
+
+.event[data-type="table_occupied"]::before {
+  border-color: var(--occupied);
+  background: var(--occupied);
+}
+
+.event[data-type="people_changed"]::before {
+  border-color: var(--occupied);
+}
+
+.event time {
+  color: var(--ds-text-3);
+  font-size: calc(var(--u) * 13.5);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Une détection qui vient d'arriver se signale un instant. */
+.event[data-fresh] {
+  animation: event-in 2.4s ease-out;
+}
+
+@keyframes event-in {
+  0% {
+    background: var(--ds-surface-2);
+  }
+  70% {
+    background: var(--ds-surface-2);
+  }
+}
+
+/* ------------------------------------------------------------------ aucune caméra */
+
+.empty {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 12);
+  padding: calc(var(--u) * 48) calc(var(--u) * 24);
+  border: 1px dashed var(--ds-line-strong);
+  border-radius: var(--ds-radius-s);
+  text-align: center;
+}
+
+.empty .emptyTitle {
+  font-size: calc(var(--u) * 30);
+}
+
+.empty .muted {
+  max-width: 52ch;
+}
+
+/* ------------------------------------------------------------------ petits écrans, mouvement réduit */
+
+@media (max-width: 1100px) {
+  .page {
+    display: block;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .figures {
+    margin-left: 0;
+  }
+
+  .figure:first-child {
+    padding-left: 0;
+  }
+
+  .stageBody[data-view="one"] {
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+
+  .tablesPanel {
+    max-height: none;
+  }
+
+  .events {
+    max-height: calc(var(--u) * 360);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip::before,
+  .screenBadge::before,
+  .zone[data-fresh] polygon,
+  .event[data-fresh] {
+    animation: none;
+  }
+}

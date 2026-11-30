@@ -27,6 +27,7 @@ Vérifiées le 2026-11-29. Toutes les versions directes sont épinglées exactem
 | `@eslint/js`                  | 10.0.1            | 10.0.1                  | 2026-11-29           | ✅     |
 | `@hookform/resolvers`         | 7.0.9             | 7.0.9                   | 2026-11-29           | ✅     |
 | `@next/eslint-plugin-next`    | 16.4.6            | 16.4.6                  | 2026-11-29           | ✅     |
+| `@phosphor-icons/react`       | 2.1.10            | 2.1.10                  | 2026-11-29           | ✅     |
 | `@tailwindcss/turbopack`      | 4.3.5             | 4.3.5                   | 2026-11-29           | ✅     |
 | `@types/node`                 | 26.6.11           | 26.6.11                 | 2026-11-29           | ✅     |
 | `@types/nodemailer`           | 8.0.2             | 8.0.2                   | 2026-11-29           | ✅     |
@@ -43,7 +44,7 @@ Vérifiées le 2026-11-29. Toutes les versions directes sont épinglées exactem
 | `eslint-plugin-react-hooks`   | 7.1.1             | 7.1.1                   | 2026-11-29           | ✅     |
 | `eslint-plugin-turbo`         | 2.11.13           | 2.11.13                 | 2026-11-29           | ✅     |
 | `globals`                     | 17.14.0           | 17.14.0                 | 2026-11-29           | ✅     |
-| `lucide-react`                | 1.84.0            | 1.84.0                  | 2026-11-29           | ✅     |
+| `motion`                      | 14.14.0           | 14.14.0                 | 2026-11-29           | ✅     |
 | `next`                        | 16.4.6            | 16.4.6                  | 2026-11-29           | ✅     |
 | `next-themes`                 | 0.4.6             | 0.4.6                   | 2026-11-29           | ✅     |
 | `nodemailer`                  | 10.6.1            | 10.6.1                  | 2026-11-29           | ✅     |

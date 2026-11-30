@@ -56,6 +56,17 @@ class ZonesConfig(BaseModel):
         return self
 
 
+def zones_layout(zones: ZonesConfig) -> dict[str, object]:
+    """Zones des tables telles qu'envoyées au tableau de bord (coordonnées dans l'image, sans image)."""
+    return {
+        "resolution": list(zones.resolution),
+        "tables": [
+            {"label": table.label, "polygon": [list(point) for point in table.polygon]}
+            for table in zones.tables
+        ],
+    }
+
+
 def load_zones(path: Path) -> ZonesConfig:
     return ZonesConfig.model_validate(json.loads(Path(path).read_text(encoding="utf-8")))
 
@@ -120,6 +131,8 @@ class TableTracker:
         self._last_seen: float | None = None
         self._absence_since: float | None = None
         self._samples: deque[tuple[float, int]] = deque()
+        self._pending_people: int | None = None
+        self._pending_since: float | None = None
 
     def _stable_people(self, now: float) -> int:
         while self._samples and now - self._samples[0][0] > self.people_window:
@@ -136,6 +149,8 @@ class TableTracker:
         self._last_seen = None
         self._absence_since = None
         self._samples.clear()
+        self._pending_people = None
+        self._pending_since = None
 
     def update(self, count: int, now: float) -> list[StateChange]:
         """Intègre le nombre de personnes vues dans la zone à l'instant `now` (secondes monotones)."""
@@ -166,8 +181,18 @@ class TableTracker:
         if present:
             self._absence_since = None
             stable = self._stable_people(now)
-            if stable > 0 and stable != self.people:
+            if stable <= 0 or stable == self.people:
+                self._pending_people = None
+                self._pending_since = None
+            elif stable != self._pending_people or self._pending_since is None:
+                # Nouveau comptage : il doit tenir `people_window` secondes avant d'être annoncé
+                # (évite les « 1 ↔ 2 personnes » dus aux occultations partielles).
+                self._pending_people = stable
+                self._pending_since = now
+            elif now - self._pending_since >= self.people_window:
                 self.people = stable
+                self._pending_people = None
+                self._pending_since = None
                 changes.append(StateChange("people_changed", stable, now, self.occupied_since))
             return changes
 

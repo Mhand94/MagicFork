@@ -32,6 +32,50 @@ const envSchema = z.object({
   SMTP_USER: optionalString,
   SMTP_PASSWORD: optionalString,
   EMAIL_FROM: z.string({ error: "obligatoire" }).min(3, "obligatoire"),
+
+  // Agent téléphonique (facultatif : sans ces clés, le reste de l'application fonctionne).
+  // Clé de l'API Anthropic : c'est elle qui fait parler l'agent.
+  ANTHROPIC_API_KEY: optionalString,
+  // Modèle utilisé par l'agent (par défaut : voir src/lib/voice-agent/agent.ts).
+  AGENT_MODEL: optionalString,
+  // Identifiant du compte Twilio : permet de transférer immédiatement un appel en cours à l'équipe.
+  TWILIO_ACCOUNT_SID: optionalString,
+  // Jeton d'authentification Twilio : sert à vérifier que les appels viennent bien de Twilio.
+  TWILIO_AUTH_TOKEN: optionalString,
+  // Voix de synthèse utilisée au téléphone (voix Twilio, par exemple Polly.Lea-Neural).
+  TWILIO_VOICE: optionalString,
+  // Avis Google : clé de l'API Places et identifiant du lieu (« Place ID ») du restaurant.
+  GOOGLE_PLACES_API_KEY: optionalString,
+  GOOGLE_PLACE_ID: optionalString,
+  // URL publique de l'application telle que Twilio l'appelle (tunnel en développement), sans barre finale.
+  PUBLIC_APP_URL: z
+    .url({ protocol: /^https?$/, error: "doit être une URL http(s)://…" })
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+
+  // Aperçus vidéo annotés du service vision (option --preview-port), affichés sur /dashboard/salle.
+  // Une URL par caméra, séparées par des virgules, dans l'ordre de création des caméras.
+  // Limité à la machine locale : les flux vidéo ne doivent jamais transiter par le réseau.
+  VISION_PREVIEW_URLS: z
+    .string()
+    .optional()
+    .transform((value) =>
+      (value ?? "")
+        .split(",")
+        .map((url) => url.trim())
+        .filter(Boolean),
+    )
+    .pipe(
+      z
+        .array(
+          z.url({
+            protocol: /^http$/,
+            hostname: /^(127\.0\.0\.1|localhost)$/,
+            error: "chaque URL doit être de la forme http://127.0.0.1:<port>/stream",
+          }),
+        )
+        .max(16),
+    ),
 });
 
 function parseEnv() {

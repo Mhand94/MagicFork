@@ -6,6 +6,7 @@ packages:
 # un script postinstall (protection contre les attaques de la chaîne d'approvisionnement).
 allowBuilds:
   esbuild: true
+  "@swc/core": true
   sharp: false
   unrs-resolver: false
 
