@@ -41,11 +41,36 @@ cp apps/web/.env.example apps/web/.env.local
 
 # 2. Base de données et boîte mail locale
 pnpm db:up          # PostgreSQL 19 (127.0.0.1:5432) + Mailpit (http://localhost:8025)
-pnpm db:migrate     # crée les tables d'authentification
+pnpm db:migrate     # crée toutes les tables
 
 # 3. Application
 pnpm dev            # http://localhost:3000
 ```
+
+## Base de données
+
+La base elle-même n'est pas dans le dépôt : elle contient les comptes (adresses, mots de passe chiffrés).
+Le dépôt contient ce qu'il faut pour la refaire à l'identique, et une commande pour sauvegarder la vôtre.
+
+**Repartir de zéro sur une nouvelle machine** (après `pnpm db:up`) :
+
+```bash
+pnpm db:migrate         # la structure : toutes les tables (apps/web/drizzle)
+pnpm db:seed            # le « Restaurant Démo », ses caméras et leurs clés
+pnpm db:seed-floor      # le plan de salle de démonstration (12 tables)
+pnpm db:seed-showcase   # serveurs, réservations, appels, avis d'exemple
+pnpm db:create-admin    # un compte pour se connecter (admin@admin.test / adminadmin, local uniquement)
+```
+
+**Garder sa propre base** (son plan de salle, ses réservations, ses comptes) :
+
+```bash
+pnpm db:backup                                              # crée backups/magicfork-<date>.dump
+pnpm db:restore backups/magicfork-<date>.dump --confirmer   # la remet en place (remplace le contenu actuel)
+```
+
+Le dossier `backups/` est ignoré par git. Un fichier de sauvegarde se garde dans un endroit privé (clé, disque,
+espace personnel), jamais dans un dépôt public.
 
 ## Scripts
 
@@ -58,7 +83,11 @@ pnpm dev            # http://localhost:3000
 | `pnpm db:generate`                  | Génère une migration SQL après une modification du schéma Drizzle    |
 | `pnpm db:migrate`                   | Applique les migrations                                              |
 | `pnpm db:studio`                    | Explorateur de base Drizzle Studio                                   |
-| `pnpm db:seed`                      | Crée le « Restaurant Démo » (6 tables, 1 caméra + sa clé)            |
+| `pnpm db:seed`                      | Crée le « Restaurant Démo », ses caméras et leurs clés               |
+| `pnpm db:seed-floor`                | Plan de salle de démonstration (remplace le plan du Restaurant Démo) |
+| `pnpm db:seed-showcase`             | Serveurs, réservations, appels et avis d'exemple (`--clear` retire)  |
+| `pnpm db:backup`                    | Sauvegarde la base locale dans `backups/` (hors git)                 |
+| `pnpm db:restore <fichier>`         | Remet une sauvegarde en place (`--confirmer` obligatoire)            |
 | `pnpm db:attach-user <email>`       | Rattache un compte au restaurant de démo (rôle propriétaire)         |
 | `pnpm db:create-admin`              | Compte de développement confirmé (`admin@admin.test` / `adminadmin`) |
 | `pnpm demo:salle`                   | Simulateur de service pour présenter le plan de salle sans caméra    |
