@@ -91,8 +91,9 @@ pnpm dev          # tableau de bord
 pnpm demo:video   # les deux caméras (config/cameras.demo.json), Ctrl+C pour tout arrêter
 ```
 
-- Les vidéos de démonstration sont des aperçus Shutterstock filigranés : achetez la licence avant toute
-  présentation publique ou commerciale. Elles ne sont pas versionnées (`config/demo/` est ignoré par git).
+- Les vidéos de démonstration `cctv-*.webm` sont des aperçus Shutterstock filigranés, présents dans le dépôt
+  (`config/demo/`) pour les essais uniquement : achetez la licence avant toute présentation publique ou
+  commerciale, et retirez-les du dépôt si leur éditeur le demande.
 - Délais raccourcis pour des vidéos de 8 à 10 s : `--occupy-after 2 --free-after 3` (en production : 10 s / 30 s).
 - Les cœurs du processeur sont partagés entre les caméras : sur CPU, comptez environ 1 analyse par seconde
   et par caméra, ce qui suffit pour ces délais.
